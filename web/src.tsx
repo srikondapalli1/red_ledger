@@ -76,8 +76,8 @@ function App() {
           <a className="wordmark" href="#overview"><span aria-hidden="true" />RedLedger</a>
           <nav aria-label="Main">
             <a href="#benchmark">Benchmark</a>
-            <a href="#comparison">Reference comparison</a>
-            <a href="#evaluation">Evaluation</a>
+            <a href="#comparison">Reference cases</a>
+            <a href="#evaluation">Audit results</a>
             {!fixtureOnly && <a href="#judge" onClick={() => { const details = document.querySelector<HTMLDetailsElement>("#judge"); if (details) details.open = true; }}>Judge scenario</a>}
           </nav>
           <span className="environment">Synthetic data</span>
