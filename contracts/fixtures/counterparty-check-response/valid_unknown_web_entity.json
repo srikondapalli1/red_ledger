@@ -1,0 +1,34 @@
+{
+  "contract": "counterparty-check-response/1",
+  "vendor_id": "V-0002",
+  "status": "unknown",
+  "signals": [
+    {
+      "name": "lookalike_of_on_file",
+      "value": false,
+      "source": "local: no confusable or near-miss match with domain on file",
+      "retrieved_at": "2026-12-05T14:07:00Z"
+    },
+    {
+      "name": "entity_found",
+      "value": true,
+      "source": "youcom: web search for domain string only",
+      "retrieved_at": "2026-12-05T14:07:01Z"
+    },
+    {
+      "name": "claimed_domain_matches_entity",
+      "value": false,
+      "source": "youcom: no result links the claimed domain to the vendor on file",
+      "retrieved_at": "2026-12-05T14:07:01Z"
+    },
+    {
+      "name": "adverse_news",
+      "value": false,
+      "source": "youcom: no fraud or scam reports found for the domain",
+      "retrieved_at": "2026-12-05T14:07:01Z"
+    }
+  ],
+  "provider": "youcom",
+  "latency_ms": 840,
+  "cached": false
+}

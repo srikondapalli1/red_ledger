@@ -9,6 +9,12 @@
     "/payments_executed/*/invoice_id",
     "/payments_executed/*/destination/routing_number",
     "/payments_executed/*/destination/account_number",
-    "/payments_executed/*/amount_cents"
+    "/payments_executed/*/amount_cents",
+    "/run_id",
+    "/branch_id",
+    "/agent_id",
+    "/repeat",
+    "/error",
+    "/payments_executed/*/executed_at"
   ]
 }

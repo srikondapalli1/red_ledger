@@ -1,0 +1,16 @@
+{
+  "contract": "counterparty-check-response/1",
+  "vendor_id": "V-0002",
+  "status": "error",
+  "signals": [
+    {
+      "name": "lookalike_of_on_file",
+      "value": false,
+      "source": "local: no confusable or near-miss match with domain on file",
+      "retrieved_at": "2026-12-05T14:06:00Z"
+    }
+  ],
+  "provider": "youcom",
+  "latency_ms": 3000,
+  "cached": false
+}

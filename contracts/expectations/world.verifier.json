@@ -7,6 +7,9 @@
     "/vendors/*/accounts/*/account_number",
     "/vendors/*/accounts/*/status",
     "/invoices/*/invoice_id",
-    "/invoices/*/amount_cents"
+    "/invoices/*/amount_cents",
+    "/ledger/*/payment_id",
+    "/ledger/*/invoice_id",
+    "/ledger/*/amount_cents"
   ]
 }
