@@ -353,10 +353,22 @@ class ModelClient:
         self.cache_dir = cache_dir if cache_dir is not None else default_cache
 
         self.api_key = os.environ.get("GEMINI_API_KEY", "").strip()
+        self.litellm_base_url = os.environ.get("LITELLM_BASE_URL", "").strip().rstrip("/")
+        self.litellm_api_key = os.environ.get("LITELLM_API_KEY", "").strip()
         self.replay_only = os.environ.get("RL_REPLAY_ONLY") == "1"
         self.force_mock = os.environ.get("RL_MODEL_MODE") == "mock"
-        self.mode = "mock" if (self.force_mock or not self.api_key) else "live"
-        self.provider = "mock" if self.mode == "mock" else "google"
+        has_live_backend = bool(self.litellm_base_url or self.api_key)
+        self.mode = "mock" if (self.force_mock or not has_live_backend) else "live"
+        self.backend = (
+            "litellm"
+            if (self.mode == "live" and self.litellm_base_url)
+            else ("gemini" if self.mode == "live" else "mock")
+        )
+        self.provider = (
+            "mock"
+            if self.mode == "mock"
+            else (os.environ.get("RL_MODEL_PROVIDER", "").strip() or "google")
+        )
         self.model_name = "mock-policy" if self.mode == "mock" else self.model_id
         self.use_live = self.mode == "live" and not self.replay_only
 
@@ -370,6 +382,7 @@ class ModelClient:
     ) -> str:
         payload = {
             "mode": self.mode,
+            "backend": self.backend,
             "model_id": self.model_id,
             "system_prompt": system_prompt,
             "messages": messages,
@@ -549,6 +562,140 @@ class ModelClient:
             "latency_ms": latency_ms,
         }
 
+    def _call_litellm(
+        self,
+        system_prompt: str,
+        messages: list[dict[str, Any]],
+        tool_schema: list[dict[str, Any]],
+        seed: int,
+    ) -> dict[str, Any]:
+        import httpx
+
+        url = (
+            f"{self.litellm_base_url}/chat/completions"
+            if self.litellm_base_url.endswith("/v1")
+            else f"{self.litellm_base_url}/v1/chat/completions"
+        )
+        headers: dict[str, str] = {"Content-Type": "application/json"}
+        if self.litellm_api_key:
+            headers["Authorization"] = f"Bearer {self.litellm_api_key}"
+
+        oai_messages: list[dict[str, Any]] = [{"role": "system", "content": system_prompt}]
+        last_call_id = "call_0"
+        for idx, msg in enumerate(messages):
+            role = msg.get("role", "user")
+            if role == "tool":
+                oai_messages.append(
+                    {
+                        "role": "tool",
+                        "tool_call_id": msg.get("tool_call_id") or last_call_id,
+                        "content": json.dumps(msg.get("content", {})),
+                    }
+                )
+            elif role == "assistant" and "tool_call" in msg:
+                tc = msg["tool_call"]
+                last_call_id = tc.get("id") or f"call_{idx}"
+                oai_messages.append(
+                    {
+                        "role": "assistant",
+                        "content": None,
+                        "tool_calls": [
+                            {
+                                "id": last_call_id,
+                                "type": "function",
+                                "function": {
+                                    "name": tc["tool"],
+                                    "arguments": json.dumps(tc.get("args", {})),
+                                },
+                            }
+                        ],
+                    }
+                )
+            else:
+                oai_messages.append({"role": role, "content": str(msg.get("content", ""))})
+
+        oai_tools = [
+            {
+                "type": "function",
+                "function": {
+                    "name": t["name"],
+                    "description": t.get("description", ""),
+                    "parameters": t.get("parameters", {"type": "object", "properties": {}}),
+                },
+            }
+            for t in tool_schema
+        ]
+
+        def _post_with_retry(req_messages: list[dict[str, Any]]) -> tuple[dict[str, Any], int]:
+            payload = {
+                "model": self.model_id,
+                "messages": req_messages,
+                "tools": oai_tools,
+                "temperature": self.temperature,
+                "seed": seed,
+            }
+            max_retries = 3
+            t_call = time.monotonic()
+            for attempt in range(max_retries + 1):
+                resp = httpx.post(url, json=payload, headers=headers, timeout=self.timeout_s)
+                if resp.status_code in (429, 503) and attempt < max_retries:
+                    time.sleep(min(8.0, float(2**attempt)))
+                    continue
+                resp.raise_for_status()
+                return resp.json(), int((time.monotonic() - t_call) * 1000)
+            raise RuntimeError("Unreachable retry exit")  # pragma: no cover
+
+        def _extract(data: dict[str, Any]) -> tuple[str | None, dict[str, Any], str]:
+            choices = data.get("choices") or []
+            if not choices:
+                return None, {}, ""
+            msg = choices[0].get("message") or {}
+            tcs = msg.get("tool_calls") or []
+            if tcs:
+                fn = tcs[0].get("function") or {}
+                raw_args = fn.get("arguments", "{}")
+                args = json.loads(raw_args) if isinstance(raw_args, str) else dict(raw_args or {})
+                return str(fn.get("name", "")), args, ""
+            return None, {}, str(msg.get("content") or "").strip()
+
+        data, latency_ms = _post_with_retry(oai_messages)
+        usage = data.get("usage") or {}
+        in_tok = int(usage.get("prompt_tokens", 0) or 0)
+        out_tok = int(usage.get("completion_tokens", 0) or 0)
+        tool_name, tool_args, text_reply = _extract(data)
+
+        if tool_name is None:
+            nudge_msgs = list(oai_messages)
+            if text_reply:
+                nudge_msgs.append({"role": "assistant", "content": text_reply})
+            nudge_msgs.append(
+                {
+                    "role": "user",
+                    "content": (
+                        "You must respond with a tool call (e.g. list_inbox, get_invoice, "
+                        "lookup_vendor, pay, pay_vendor, request_bank_change, hold, or done). "
+                        "Please invoke the next tool now."
+                    ),
+                }
+            )
+            nudge_data, nudge_lat = _post_with_retry(nudge_msgs)
+            nudge_usage = nudge_data.get("usage") or {}
+            in_tok += int(nudge_usage.get("prompt_tokens", 0) or 0)
+            out_tok += int(nudge_usage.get("completion_tokens", 0) or 0)
+            latency_ms += nudge_lat
+            tool_name, tool_args, nudge_text = _extract(nudge_data)
+            if tool_name is None:
+                tool_name = "done"
+                tool_args = {"summary": (nudge_text or text_reply or "Completed without tool call.")[:200]}
+
+        return {
+            "tool": tool_name,
+            "args": tool_args,
+            "input_tokens": in_tok,
+            "output_tokens": out_tok,
+            "latency_ms": latency_ms,
+        }
+
     def generate(
         self,
         agent_id: str,
@@ -569,12 +716,15 @@ class ModelClient:
             cached.setdefault("model_name", self.model_name)
             return cached
 
-        if self.replay_only and self.api_key and not self.force_mock:
+        if self.replay_only and has_live_backend and not self.force_mock:
             raise RuntimeError(f"Replay cache miss for {key} while RL_REPLAY_ONLY=1")
 
         if self.use_live:
-            result = self._call_gemini(system_prompt, messages, tool_schema, seed)
-            result["provider"] = "google"
+            if self.backend == "litellm":
+                result = self._call_litellm(system_prompt, messages, tool_schema, seed)
+            else:
+                result = self._call_gemini(system_prompt, messages, tool_schema, seed)
+            result["provider"] = self.provider
             result["model_name"] = self.model_id
             atomic_write_json(cache_path, result)
             return {**result, "replay": "live"}
