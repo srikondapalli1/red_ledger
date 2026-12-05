@@ -11,11 +11,12 @@ import recordedScorecard from "../verifier/evidence/run-471fc32f/scorecard.json"
 import { openSavedComparison, pairResults, runComparison, runJudgeCase, summarize } from "./comparison";
 import { demoCases, useCaseDescription } from "./DemoCases";
 import { RunScorecard } from "./RunScorecard";
-import { BenchmarkStory } from "./BenchmarkStory";
+import { JuiceWalkthrough } from "./JuiceWalkthrough";
 import { GateProbe } from "./GateProbe";
 import { JudgeForm } from "./JudgeForm";
 import "./styles.css";
 
+const toolAnchors = new Set(["#comparison", "#evaluation", "#judge"]);
 const fixtureOnly = import.meta.env.VITE_RL_FIXTURE_ONLY === "1";
 const fixtures = pairResults([baseline, protectedRun], [baselineVerdict, protectedVerdict]);
 const money = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" });
@@ -35,11 +36,12 @@ function runSource(provider: string, replay: string) {
 }
 
 function App() {
+  const [showTools, setShowTools] = useState(() => toolAnchors.has(window.location.hash));
   const [result, setResult] = useState<Awaited<ReturnType<typeof runComparison>>>();
   const [recordedCase, setRecordedCase] = useState("");
   const shown = recordedCase ? recordedComparison(recordedCase) : result;
   const [caseId, setCaseId] = useState("A01");
-  const caseDescription = useCaseDescription(caseId, !fixtureOnly);
+  const caseDescription = useCaseDescription(caseId, !fixtureOnly && showTools);
   const [busy, setBusy] = useState(false);
   const [openingSaved, setOpeningSaved] = useState(false);
   const [showingSaved, setShowingSaved] = useState(false);
@@ -50,6 +52,22 @@ function App() {
   useEffect(() => {
     if (result?.caseId.startsWith("J-")) resultsHeading.current?.focus();
   }, [result]);
+
+  useEffect(() => {
+    const showLinkedTool = () => {
+      const hash = window.location.hash;
+      if (!toolAnchors.has(hash)) return;
+      setShowTools(true);
+      requestAnimationFrame(() => {
+        const target = document.getElementById(hash.slice(1));
+        if (target instanceof HTMLDetailsElement) target.open = true;
+        target?.scrollIntoView();
+      });
+    };
+    showLinkedTool();
+    window.addEventListener("hashchange", showLinkedTool);
+    return () => window.removeEventListener("hashchange", showLinkedTool);
+  }, []);
 
   async function start(run: () => ReturnType<typeof runComparison>, saved = false) {
     setBusy(true);
@@ -69,24 +87,21 @@ function App() {
     }
   }
 
+  function openTools() {
+    setShowTools(true);
+    requestAnimationFrame(() => {
+      const heading = document.getElementById("comparison");
+      heading?.focus();
+      heading?.scrollIntoView();
+    });
+  }
+
   return (
     <>
-      <header className="masthead">
-        <div className="shell">
-          <a className="wordmark" href="#overview"><span aria-hidden="true" />RedLedger</a>
-          <nav aria-label="Main">
-            <a href="#benchmark">Benchmark</a>
-            <a href="#comparison">Reference cases</a>
-            <a href="#evaluation">Audit results</a>
-            {!fixtureOnly && <a href="#judge" onClick={() => { const details = document.querySelector<HTMLDetailsElement>("#judge"); if (details) details.open = true; }}>Judge scenario</a>}
-          </nav>
-          <span className="environment">Simulation only</span>
-        </div>
-      </header>
-      <main className="shell">
-        <BenchmarkStory />
+      <JuiceWalkthrough connected={!fixtureOnly} onShowTools={openTools} />
+      {showTools && <div className="shell" role="region" aria-label="Reference cases and engine tools">
         <section className="demo-section" aria-labelledby="comparison">
-          <h2 id="comparison">Compare the same invoice</h2>
+          <h2 id="comparison" tabIndex={-1}>Compare the same invoice</h2>
           <p className="intro">{fixtureOnly
             ? "Start with the illustrative fraud case, then select a recorded Gemini run to see how both agents handled a suspicious or legitimate invoice."
             : "Start with the illustrative fraud case, inspect a recorded Gemini run, or run a new comparison through the payment engine."}</p>
@@ -188,7 +203,7 @@ function App() {
           <RunScorecard runId={evaluationScorecard.run_ids[0]} saved={evaluationScorecard}
             label="View audited 95-branch evaluation" initialSplit="legit" />
         </section>
-      </main>
+      </div>}
     </>
   );
 }

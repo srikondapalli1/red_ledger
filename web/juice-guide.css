@@ -1,0 +1,47 @@
+@scope (.juice) {
+  .juice-guide {
+    border-block: 1px solid #37322d;
+    margin-bottom: clamp(2rem, 5vw, 3.5rem);
+    padding: 1.45rem 0;
+    scroll-margin-top: 1rem;
+  }
+
+  .guide-intro {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem 2rem;
+    flex-wrap: wrap;
+  }
+
+  .guide-intro h2 { font-size: clamp(1.55rem, 3vw, 2rem); margin: 0 0 .5rem; }
+  .guide-intro p { color: var(--ink-secondary); margin: 0; max-width: 58ch; }
+  .guide-intro .btn-primary { text-decoration: none; }
+  .guide-steps {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 1rem 1.55rem;
+    padding-inline-start: 1.25rem;
+    margin: 1.5rem 0 1.15rem;
+  }
+
+  .guide-steps li::marker { color: #ef746a; }
+  .guide-steps p { color: var(--ink-secondary); font-size: .875rem; margin: .28rem 0 0; }
+  .guide-setup { border-top: 1px solid #37322d; padding-top: .55rem; }
+  .guide-setup > summary { color: var(--ink-primary); width: fit-content; }
+  .guide-setup-body { color: var(--ink-secondary); max-width: 72ch; }
+  .guide-setup-body a { color: var(--ink-primary); text-decoration: underline; text-underline-offset: .18em; }
+  .guide-setup-body ol { padding-inline-start: 1.35rem; }
+  .guide-setup-body li + li { margin-top: .35rem; }
+  .guide-setup-body pre { overflow: auto; padding: .8rem 1rem; background: #211e1e; border: 1px solid #37322d; border-radius: .45rem; color: var(--ink-primary); }
+  .guide-setup-body p { margin-bottom: .7rem; }
+  #juice-example { scroll-margin-top: 1rem; }
+
+  @media (max-width: 820px) {
+    .guide-steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+
+  @media (max-width: 420px) {
+    .guide-steps { grid-template-columns: minmax(0, 1fr); }
+  }
+}
