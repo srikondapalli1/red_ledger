@@ -41,5 +41,10 @@ heldout-hash:
 	$(UV) run python scripts/contract_check.py --heldout-hash
 
 # --- B targets ---
+judge-nk:
+	$(UV) run python -m sinks.judge_nk $(if $(SCORECARD),--scorecard "$(SCORECARD)",)
+
+test-b:
+	$(UV) run pytest -q verifier enrichment sinks
 
 # --- C targets ---
