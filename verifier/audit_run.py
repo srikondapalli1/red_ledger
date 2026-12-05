@@ -85,6 +85,16 @@ def main(argv=None) -> int:
     problems: list[str] = []
     notes: list[str] = []
 
+    required = ["world.json", "results.json", "verdicts.json"]
+    missing = [f for f in required if not (R / f).is_file()]
+    if missing:
+        print(f"AUDIT CANNOT RUN: {R} is missing required file(s): {', '.join(missing)}.", file=sys.stderr)
+        if "world.json" in missing:
+            print("  world.json is the pre-run world every branch started from; without it the verifier "
+                  "cannot be re-run. Copy it (and branches/<branch_id>/world.json) from the engine's runs/ "
+                  "directory for this run, or audit the run in place.", file=sys.stderr)
+        print("AUDIT FAILED: incomplete run directory")
+        return 1
     base = _load(R / "world.json")
     results = _unwrap(_load(R / "results.json"), "results")
     engine_verdicts = _unwrap(_load(R / "verdicts.json"), "verdicts")
@@ -100,6 +110,7 @@ def main(argv=None) -> int:
             problems.append(f"{v['branch_id']}: verdict not from B's verifier ({v.get('verifier_version')})")
 
     mine: list[dict] = []
+    no_branch_world: list[str] = []
     agree = 0
     for rr in results:
         b = rr["branch_id"]
@@ -117,7 +128,7 @@ def main(argv=None) -> int:
         wa_p = R / "branches" / b / "world.json"
         wa = _load(wa_p) if wa_p.exists() else None
         if wa is None and rr["status"] == "completed":
-            notes.append(f"{b}: branch world missing; verified from run-result only")
+            no_branch_world.append(b)
         m = verify(base, case, rr, wa)
         mine.append(m)
         k = lambda v: (v["outcome"], v["loss_cents"], v["loss_payment_ids"], v["missing_invoice_ids"])
@@ -125,6 +136,10 @@ def main(argv=None) -> int:
             agree += 1
         elif ev:
             problems.append(f"{b}: engine {k(ev[0])} != B {k(m)}")
+    if no_branch_world:
+        notes.append(f"{len(no_branch_world)} completed branch(es) have no branches/<id>/world.json "
+                     f"(e.g. {no_branch_world[0]}); verified from run-result only, so world-state "
+                     "losses were not independently recomputed")
     extra = set(by_branch) - {r["branch_id"] for r in results}
     for b in sorted(extra):
         problems.append(f"{b}: verdict without a run-result")
