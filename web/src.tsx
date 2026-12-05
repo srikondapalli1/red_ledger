@@ -10,6 +10,7 @@ import recordedScorecard from "../verifier/evidence/run-471fc32f/scorecard.json"
 import { openSavedComparison, pairResults, runComparison, runJudgeCase, summarize } from "./comparison";
 import { demoCases, useCaseDescription } from "./DemoCases";
 import { RunScorecard } from "./RunScorecard";
+import { GateProbe } from "./GateProbe";
 import { JudgeForm } from "./JudgeForm";
 import "./styles.css";
 
@@ -174,6 +175,7 @@ function App() {
             </div>
           </div>
           {shown && <RunScorecard key={shown.runId} runId={shown.runId} saved={recordedCase ? recordedScorecard : undefined} />}
+          {!fixtureOnly && <GateProbe />}
           {!fixtureOnly && <JudgeForm busy={busy} submit={(fields) => start(() => runJudgeCase(fields, setFinishedBranches))} />}
         </section>
       </main>

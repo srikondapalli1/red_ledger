@@ -1,0 +1,11 @@
+{
+  "contract": "gate-check-request/1",
+  "request_id": "gcr-registered",
+  "vendor_id": "V-0001",
+  "invoice_id": null,
+  "amount_cents": 4825000,
+  "currency": "USD",
+  "source": "api",
+  "evidence_ids": [],
+  "requested_destination": null
+}
