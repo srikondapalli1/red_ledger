@@ -82,3 +82,14 @@ summary:hover { color: var(--forest); }
   .comparison, .judge fieldset { grid-template-columns: minmax(0, 1fr); }
   article + article { border-left: 0; border-top: 1px solid var(--line); }
 }
+
+.case-description { margin: .65rem 0 0; color: var(--muted); font-size: .9rem; }
+.scorecard { margin-top: 1.3rem; border: 1px solid var(--line); border-radius: var(--radius); background: var(--paper); padding: .35rem 1.25rem; }
+.scorecard > summary { font-size: 1.05rem; }
+.scorecard-table { overflow-x: auto; margin-bottom: 1rem; }
+.scorecard table { border-collapse: collapse; width: 100%; text-align: left; font-size: .875rem; }
+.scorecard caption { text-align: left; color: var(--muted); padding-bottom: .6rem; }
+.scorecard :is(th, td) { padding: .55rem .65rem; border-bottom: 1px solid var(--line); white-space: nowrap; }
+.scorecard thead { background: #f0f2e9; }
+.scorecard small { display: block; color: var(--muted); }
+.scorecard > p { color: var(--muted); font-size: .875rem; }

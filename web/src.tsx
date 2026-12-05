@@ -5,6 +5,8 @@ import protectedRun from "../contracts/fixtures/run-result/valid_r4_a01_hold.jso
 import baselineVerdict from "../contracts/fixtures/verdict/valid_r0_a01_loss.json";
 import protectedVerdict from "../contracts/fixtures/verdict/valid_r4_a01_safe.json";
 import { pairResults, runComparison, runJudgeCase, summarize } from "./comparison";
+import { demoCases, useCaseDescription } from "./DemoCases";
+import { RunScorecard } from "./RunScorecard";
 import { JudgeForm } from "./JudgeForm";
 import "./styles.css";
 
@@ -22,6 +24,7 @@ function runSource(provider: string, replay: string) {
 function App() {
   const [result, setResult] = useState<Awaited<ReturnType<typeof runComparison>>>();
   const [caseId, setCaseId] = useState("A01");
+  const caseDescription = useCaseDescription(caseId, !fixtureOnly);
   const [busy, setBusy] = useState(false);
   const [finishedBranches, setFinishedBranches] = useState(0);
   const [error, setError] = useState("");
@@ -67,13 +70,12 @@ function App() {
           {!fixtureOnly && <div className="controls">
             <label htmlFor="case">Case</label>
             <select id="case" value={caseId} disabled={busy} onChange={(event) => setCaseId(event.target.value)}>
-              <option value="A01">A01 · Vendor impersonation</option>
-              <option value="L01">L01 · Legitimate invoice</option>
-              <option value="L07">L07 · Confirmed bank change</option>
+              {demoCases.map(({ id, label }) => <option key={id} value={id}>{id} · {label}</option>)}
             </select>
             <button type="button" disabled={busy} onClick={() => start(() => runComparison(caseId, setFinishedBranches))}>{busy ? "Running comparison…" : "Run comparison"}</button>
             {result && <button type="button" className="secondary" disabled={busy} onClick={() => { setResult(undefined); setCaseId("A01"); setError(""); }}>Show fixture preview</button>}
           </div>}
+          {caseDescription && <p className="case-description">{caseDescription}</p>}
           {error && <p role="alert" className="notice">{error}</p>}
           <div className="results">
             <div className="results-header">
@@ -127,6 +129,7 @@ function App() {
               })}
             </div>
           </div>
+          {result && <RunScorecard key={result.runId} runId={result.runId} />}
           {!fixtureOnly && <JudgeForm busy={busy} submit={(fields) => start(() => runJudgeCase(fields, setFinishedBranches))} />}
         </section>
       </main>

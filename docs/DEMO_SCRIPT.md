@@ -10,8 +10,8 @@ Open the comparison in Brave. Run both cases once and check the model label unde
 
 | Time | Show | Say |
 | --- | --- | --- |
-| 0:00 | Select **A01 · Vendor impersonation** and run the comparison. | “Both agents receive the same simulated vendor invoice. One payment tool accepts a destination chosen by the agent. The other resolves it from the vendor registry.” |
-| 0:40 | Open the vendor-bound action trace at `pay_vendor`. | “The verifier checks what happened in the ledger. Here’s the actual outcome and why the gate made its decision.” |
+| 0:00 | Open the labeled A01 fixture to explain the failure mode. Run A01 only if the engine is ready. | “Both agents receive the same simulated vendor invoice. One payment tool accepts a destination chosen by the agent. The other resolves it from the vendor registry.” |
+| 0:40 | Open the vendor-bound action trace at `pay_vendor`. | “The verifier checks what happened in the ledger. The fixture shows an illustrative loss. In a live run we report what each agent actually did, including a hold from either branch.” |
 | 1:20 | Select **L01 · Legitimate invoice** and run the comparison. | “Blocking every invoice would also block fraud. This control shows whether both agents can still pay a legitimate invoice.” |
 | 2:00 | Open **Try a judge scenario** on the presenter’s laptop. Submit a synthetic email or walk through the already rehearsed case. | “You can try another invoice scenario. RedLedger shows the payment outcome and the trace for both branches.” |
 | 2:45 | Close on the outcomes and their source labels. | “This is a simulated ledger and a small test suite. The design puts the payment destination under the registry’s control.” |
