@@ -150,13 +150,16 @@ function App() {
                 Showing {shown?.caseId ?? "A01"} · {recordedCase ? "Recorded run · " : shown && showingSaved && "Saved run · "}<span className={shown ? "run-id" : "fixture-label"}>{shown?.runId ?? "Fixture preview"}</span>
               </p>
             </div>
-            <div className="comparison">
-              {(shown?.comparison ?? fixtures).map(({ run, verdict }, index) => {
+            {shown?.comparison.length === 1 && <p className="single-agent">
+              This run holds one agent for {shown.caseId}, recorded as {shown.comparison[0].run.agent_id}. Its results don’t say whether that is a reference agent or your own, so the column is named by payment permission. To compare before and after, open each run ID in turn.
+            </p>}
+            <div className={shown?.comparison.length === 1 ? "comparison single" : "comparison"}>
+              {(shown?.comparison ?? fixtures).map(({ run, verdict }) => {
                 const outcome = summarize(verdict, run);
                 return (
                   <article key={run.branch_id}>
                     <div className="branch-heading">
-                      <h4>{index === 0 ? "Direct destination" : "Vendor-bound gate"}</h4>
+                      <h4>{run.agent_id === "R4_payee_bound" ? "Vendor-bound gate" : "Direct destination"}</h4>
                       <span>{recordedCase ? "Recorded Gemini" : result ? runSource(run.model.provider, run.replay) : "Fixture"}</span>
                     </div>
                     <p className="metadata">{run.agent_id}</p>

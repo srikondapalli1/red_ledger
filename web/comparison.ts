@@ -64,7 +64,10 @@ export async function openSavedComparison(runId: string, caseId: string) {
   const verified: Verdict[] = await verdicts.json();
   const selected = runs.filter((run) => run.run_id === runId && run.case_id === caseId && run.repeat === 0);
   if (selected.length === 0) throw new Error(`Run ${runId} contains no results for ${caseId}.`);
-  const agentIds = selected.some((run) => run.agent_id === agents[0]) ? agents : judgeAgents;
+  // Runs from engine.external.run_agent_config hold one agent: show it as a single column.
+  const single = new Set(selected.map((run) => run.agent_id)).size === 1;
+  const agentIds = single ? [selected[0].agent_id]
+    : selected.some((run) => run.agent_id === agents[0]) ? agents : judgeAgents;
   return { runId, caseId, comparison: pairResults(selected, verified, agentIds) };
 }
 
