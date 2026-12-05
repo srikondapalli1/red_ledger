@@ -32,7 +32,7 @@ const integrationStages = [
     partners: [{ name: "Coder", use: "Isolated hosted workspace for the SDK agent", href: "tree/main/demo-cache/coder" }],
   },
   {
-    stage: "Evaluate the decisions",
+    stage: "Power model-based agents",
     partners: [{ name: "Gemini", use: "Runs prompt-mode agents and the frozen reference evaluation", href: "tree/main/demo-cache/gemini_prompt" }],
   },
   {
@@ -63,7 +63,7 @@ export function SponsorArchitecture() {
           </li>
         ))}
       </ul>
-      <p className="architecture-note">Adaptive memory uses the local fallback in the recorded flow. The earlier You.com reviewer prototype is separate from this benchmark.</p>
+      <p className="architecture-note">The bundled adaptive red-team run used local memory. The earlier You.com reviewer prototype is separate from this benchmark.</p>
     </section>
   );
 }
