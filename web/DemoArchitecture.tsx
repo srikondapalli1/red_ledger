@@ -10,7 +10,7 @@ const connectionStages = [
   { title: "Review, fix, retest", detail: "Check the ledger outcomes, limit payments to saved vendors, then rerun the same cases.", cue: "Your terminal · Rerun with the guardrail" },
 ];
 
-function useWalkthrough(count: number) {
+function useWalkthrough(count: number, dwell = 2800) {
   const [step, setStep] = useState(0);
   const [playing, setPlaying] = useState(false);
   const last = count - 1;
@@ -19,9 +19,9 @@ function useWalkthrough(count: number) {
     const timer = window.setTimeout(() => {
       if (step < last) setStep(step + 1);
       else setPlaying(false);
-    }, 2800);
+    }, dwell);
     return () => window.clearTimeout(timer);
-  }, [playing, step, last]);
+  }, [playing, step, last, dwell]);
 
   return {
     step, playing,
@@ -102,13 +102,42 @@ const integrationStages = [
   },
 ];
 
+const integrationDetails = [
+  { label: "Host the SDK", title: "Coder runs the sample agent in an isolated workspace", steps: ["Load the Python agent and synthetic invoice cases into the hosted workspace.", "Run the SDK benchmark with simulated payment tools.", "Compare the recorded ledger decisions before and after the guardrail."] },
+  { label: "Make a decision", title: "Gemini decides how to handle each invoice", steps: ["Supply the prompt-mode agent with a synthetic invoice and its available tools.", "Record which action the model chooses, such as paying or holding the invoice.", "Replay the matched baseline and guarded runs to inspect how the decision changed."] },
+  { label: "Check a domain", title: "Nimble looks up a counterparty when enrichment is enabled", steps: ["Start with the counterparty domain supplied to the enrichment adapter.", "Send the optional live search through Nimble.", "Inspect the returned web evidence as context for the review. This adapter has a separate integration check."] },
+  { label: "Keep evidence", title: "Archil preserves run files and MongoDB collects audit events", steps: ["On a configured runner, write replay files to the mounted Archil disk.", "With the MongoDB sink enabled, export audit events for later inspection.", "Open the stored evidence to trace a decision back to its run."] },
+];
+
 export function SponsorArchitecture({ playable = false }: { playable?: boolean } = {}) {
-  const tour = useWalkthrough(integrationStages.length);
+  const tour = useWalkthrough(integrationStages.length, 7500);
+  const detail = integrationDetails[tour.step];
   return (
     <section className="architecture architecture-sponsors" id="integration-map" aria-labelledby="integration-map-title">
       <h2 id="integration-map-title">Where the integrations fit</h2>
       <p>These integrations were exercised across separate runs and checks. The browser walkthrough can replay bundled evidence without live sponsor calls.</p>
-      {playable && <WalkthroughControls name="integration walkthrough" cue={integrationStages[tour.step].stage} count={integrationStages.length} tour={tour} />}
+      {playable ? <>
+        <p>Select a box to inspect its steps, or play the walkthrough to follow the map.</p>
+        <ol className="integration-flow" aria-label="Integration stages">
+          {integrationStages.map(({ partners }, index) => (
+            <li key={integrationDetails[index].label} data-active={index === tour.step}>
+              <button type="button" aria-controls="integration-detail" aria-pressed={index === tour.step}
+                onClick={() => tour.select(index)}>
+                <small>{partners.map(p => p.name).join(" / ")}</small>
+                <strong>{integrationDetails[index].label}</strong>
+              </button>
+            </li>
+          ))}
+        </ol>
+        <article id="integration-detail" className="integration-detail">
+          <small>Stage {tour.step + 1} of {integrationStages.length}</small>
+          <h3>{detail.title}</h3>
+          <ol>{detail.steps.map(step => <li key={step}>{step}</li>)}</ol>
+          <div className="architecture-links">{integrationStages[tour.step].partners.map(p =>
+            <a key={p.name} href={`${repo}/${p.href}`}>Inspect {p.name} evidence ↗</a>)}</div>
+        </article>
+        <WalkthroughControls name="integration walkthrough" cue={integrationStages[tour.step].stage} count={integrationStages.length} tour={tour} />
+      </> : (
       <ul className="architecture-track" aria-label="Integration map">
         {integrationStages.map(({ stage, partners }, index) => (
           <li key={stage} aria-current={playable && tour.step === index ? "step" : undefined}>
@@ -118,7 +147,7 @@ export function SponsorArchitecture({ playable = false }: { playable?: boolean }
             ))}</ul>
           </li>
         ))}
-      </ul>
+      </ul>)}
       <p className="architecture-note">The bundled adaptive red-team run used local memory. The earlier You.com reviewer prototype is separate from this benchmark.</p>
     </section>
   );

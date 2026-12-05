@@ -105,3 +105,27 @@
 }
 .architecture-terminal header span, .architecture-terminal p { color: #e8cdd3; font-size: .875rem; }
 .architecture-terminal .architecture-command-active { color: #ffd2da; text-decoration-color: #ff8da0; }
+
+.integration-flow { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:2rem; list-style:none; margin:1.5rem 0; padding:0; }
+.integration-flow li { position:relative; min-width:0; }
+.integration-flow button { width:100%; height:100%; min-height:5rem; padding:.75rem; text-align:left; border:1px solid #bbaeb1; border-radius:.5rem; color:#302226; background:white; }
+.integration-flow button:hover, .integration-flow button:focus-visible { outline:2px solid #91253f; outline-offset:2px; }
+.integration-flow button[aria-pressed=true] { background:#fff0f2; border-color:#a12441; color:#841730; }
+.integration-flow small,.integration-detail small { display:block; font:600 .76rem/1.5 monospace; }
+.integration-flow strong { display:block; margin-top:.25rem; }
+.integration-flow li+li::before,.integration-flow li+li::after { content:""; position:absolute; pointer-events:none; top:50%; right:100%; width:2rem; height:2px; background:#c6b6ba; }
+.integration-flow li+li::after { background:#aa2444; transform:scaleX(0); transform-origin:left; }
+.integration-flow li[data-active=true]::after { transform:scaleX(1); animation:integration-trace .5s ease-out; }
+@keyframes integration-trace { from {transform:scaleX(0)} to {transform:scaleX(1)} }
+.integration-detail { padding:1.25rem; border:1px solid #d5c4c8; border-left:3px solid #aa2444; border-radius:.4rem; }
+.integration-detail h3 { margin:.45rem 0 .75rem; }
+.integration-detail ol { padding-left:1.4rem; }
+.integration-detail li { margin:.4rem 0; }
+@media(max-width:720px) {
+ .integration-flow { grid-template-columns:1fr; gap:1rem; }
+ .integration-flow button { min-height:3.5rem; }
+ .integration-flow li+li::before,.integration-flow li+li::after { top:auto; bottom:100%; right:auto; left:1.5rem; height:1rem; width:2px; }
+ .integration-flow li[data-active=true]::after { animation-name:integration-down; }
+ @keyframes integration-down { from {transform:scaleY(0);transform-origin:top} to {transform:scaleY(1);transform-origin:top} }
+}
+@media(prefers-reduced-motion:reduce) { .integration-flow li[data-active=true]::after { animation:none; } }
