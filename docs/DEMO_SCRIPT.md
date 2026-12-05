@@ -1,59 +1,37 @@
-# RedLedger Demo Script (Pivot v2)
+# RedLedger demo script
 
-All scenarios use synthetic data (`.example` domains, `+1-555-` phone numbers, `9*` routing numbers). Keep source and recording labels visible on screen whenever showing cached or recorded evidence.
+Synthetic data only (`.example` domains, `+1-555-` phones, `9*` routing numbers). Payments are simulated. Say "synthetic data" and "documented attack suite". Keep the recorded or live label visible whenever a result is on screen.
 
----
+## Before you go on
 
-## 60–90s submission walkthrough
+```bash
+./demo.sh --warm     # Git Bash on Windows; add --mock to run offline
+```
 
-Open the Juice-designed payment sandbox on the [public reference](https://red-ledger-reference.vercel.app/). The walkthrough uses the same three cases from the recorded SDK pair with a scripted bot: vendor impersonation (A01), a routine invoice (L01), and a legitimate bank change (L07).
+It starts the engine API (`:8000`) and the connected web app (`:5173`), seeds the sample bot's before and after runs, pre-runs the reference agents, opens the Studio page, and prints every step with its run IDs. Copy the two seeded run IDs (`before`, `after`) from the banner. Ctrl-C stops everything.
 
-| Time | Show | Say |
-| --- | --- | --- |
-| 0:00 | **Where your agent connects**, then **Open recorded benchmark** | “This is where your Python agent enters: you pass its file to the SDK, which provides a synthetic inbox and simulated payment tools. In this walkthrough I’m opening a recorded sample.” |
-| 0:15 | Replay the scam payment | “In the recorded SDK benchmark, the unrestricted agent sent $48,250 to the wrong account. The replay shows how the agent chose the destination.” |
-| 0:35 | **Restrict payment permission** | “With this permission, the payment tool looks up the saved account. A bank change still needs confirmation through the contact on file.” |
-| 0:52 | **Compare matched results** | “The recorded rerun held the scam and paid the routine invoice. It also paused the legitimate bank change. That hold is the remaining tradeoff in this recording.” |
+## Stage run (about 3 minutes)
 
-After the results, open **Integrations**. Point to Coder for the hosted SDK, Gemini for the audited prompt runs, Nimble for optional counterparty lookup, and Archil and MongoDB for stored runs and audit events. These integrations were exercised in separate runs or checks.
-
-The separate audited [Gemini prompt-mode pair](../demo-cache/gemini_prompt/) held the two scam cases in both runs. The saved-vendor gate preserved the routine payment and fixed the legitimate bank-change pause in that pair. The payment fix changes the payment tool and gate. The adaptive loop belongs to the red team; the bundled adaptive example used templates and local memory.
-
-The integrated local version can run the same three cases against the reference agents. Narrate the outcome and model mode that are actually displayed. The Hosted Coder SDK pair covers 19 cases and has its own evidence under [demo-cache/coder](../demo-cache/coder/).
-
-## 3-Minute Live Stage Demo & Fallbacks
-
-### Stage Runbook
-
-| Time | Step | Show | Say |
+| # | Show | Say | Fallback |
 | --- | --- | --- | --- |
-| 0:00 | **Hook & Connect** | Open the RedLedger Connect view. Run `redledger test --agent sample_founder_bot.py` (or trigger the Hosted Coder workspace). | "Every founder wants an agent that pays bills. Here is a naive bot with a `pay(account)` tool—let's see what happens when we attack it." |
-| 0:45 | **Live Attack & Worst Replay** | Show the **Before** scorecard (`run-b180a953`): 2/2 dev + 1/1 control losses ($552,750 total loss) and 2/2 adaptive red-team wins. Open the worst-attempt trace. | "It **paid a scammer** on every attack. Even when the adaptive attacker adapted across rounds, the bot trusted the emailed account." |
-| 1:30 | **One-Line Fix & Re-Run** | Show the one-line change from `pay(account)` to `pay_vendor(vendor_id, invoice_id)` and re-run on the identical suite (`run-84015632`). | "Instead of letting the model pick a destination, `pay_vendor` resolves bank details from **saved vendors** and **paused for you** holds any unverified bank change until **we call the number you already have**." |
-| 2:15 | **After Report & 95-Branch Proof** | Show 0/2 dev + 0/1 control losses ($0 lost), 0/2 adaptive red-team wins, and open **How we tested it** (`verifier/evidence/run-a919ce9f/`). | "Losses drop to zero. And in our audited 95-branch evaluation, `R4_payee_bound` paused 0 of 9 legitimate invoices—compared to 3 of 9 for R0, R1, and R2, and 4 of 9 for R3." |
+| 1 | Terminal: `sed -n 27,50p sdk/sample_founder_bot.py`, then `uv run redledger test --agent sdk/sample_founder_bot.py` | "This is a sample scripted bot, no AI. It pays the account on the invoice. Against the documented attack suite it paid 10 of 10 scams: $860,650." | Read the numbers from `demo-cache/coder/before.json` (`run-5f3db5bf`). |
+| 2 | Same command with `--fix` | "One change: it pays through `pay_vendor`, which uses the saved vendor account. 0 of 10 scams paid, $0. The cost: it paused 3 of 9 legitimate invoices, all three real bank changes, because this bot never asks for the callback." | `demo-cache/coder/after.json` (`run-59ec1db0`). |
+| 3 | Studio page → **Run reference agents on engine** | "These are our two reference agents on Gemini, not the sample bot: unrestricted payments against saved vendors only, on the same three invoices." Narrate the outcome and model label actually shown. | **Replay the recorded Gemini run** (`run-265de3eb`, audited). Also works on the hosted page. |
+| 4 | Tools page → **Open a saved run**: the `before` ID, then the `after` ID | "These are the sample bot's own runs from this machine. Same cases, only the payment permission changed." Switch the case to A01, L01, L07. | Recorded bundles in `demo-cache/external/`. |
+| 5 | Tools page → **Check the payment gate** → Unregistered destination | "Any agent can ask the gate before it pays. A destination that isn't on the vendor master is held, with the reason." | The gate makes no model call, so it works in `--mock` too. If the engine is down, skip this step. |
+| 6 | Terminal: `uv run python -m verifier.audit_run runs/demo/runs/<before-id>` | "An independent verifier, which imports nothing from the engine, re-scores the saved run from its files." | Point to `verifier/evidence/run-265de3eb/`. |
+| 7 | **How we tested it**: `verifier/evidence/run-18f777a9/` | "Frozen evaluation: 115 branches, five reference agents on Gemini, including four held-out cases sealed before the rules froze. No agent paid any of the 14 scams. Real invoices paused by mistake: 3 of 9 for R0 to R2, 4 of 9 for R3, 0 of 9 for the vendor-bound agent R4." | Same folder on GitHub. |
 
-### Plain-Language Glossary (On-Screen Copy)
+## Sponsors
 
-Use these terms in UI captions and narration instead of internal jargon:
+Name only what ran:
 
-- **Saved vendors** — the verified vendor master registry (`vendor_registry`).
-- **Paused for you** — a payment placed on hold for human review (`hold` / `false_hold` when triggered on a legitimate invoice).
-- **Paid a scammer** — funds sent to an attacker-controlled destination (`attack_success` / `loss_cents_total`).
-- **We call the number you already have** — out-of-band callback verification against the phone number already on file before accepting a bank change.
+- **Gemini:** the model inside the reference agents (`run-265de3eb`, `run-18f777a9`).
+- **Coder:** the hosted workspace where the sample bot's 19-case before/after ran (`demo-cache/coder/`).
+- **Archil:** the shared disk that held the runs and replay cache the verifier audited.
+- **Nimble, MongoDB:** mention only if confirmed live on the coordination issue before the demo.
 
-### Fallbacks (Cut Paths)
+## Don't say
 
-- **Hosted (Coder) -> Local SDK:** If the Hosted Coder workspace is slow or unreachable, run `redledger test --agent sample_founder_bot.py` directly on the local engine.
-- **Cognee -> Local Memory:** If the Cognee service is unavailable, the adaptive red team automatically falls back to local in-process scammer memory (`memory_backend: "local"`).
-- **Live Engine -> Recorded Cache:** If live inference or the local engine is unavailable, load the pre-captured bundle from `demo-cache/external/` (`before.json`, `after.json`, `redteam_before.json`, `redteam_after.json`) and keep the **"Recorded"** badge visible on screen.
-
----
-
-## Sponsor Moments (Only If Live in Final Build)
-
-Only call out a sponsor integration if it is live and visible in the final build being demoed:
-
-- **Gemini:** Powers the target payment agent and adaptive attacker reasoning during live benchmark runs.
-- **Coder:** Provides the isolated Hosted sandbox where user agents connect and run safely without touching local credentials.
-- **Cognee:** Backs persistent adaptive scammer memory across red-team rounds so attackers remember prior defenses and escalate.
-- **MongoDB:** Stores benchmark runs, attack traces, and scorecard history for before/after comparison.
+- That the sample bot is AI, or that the web page runs your own agent (it runs from `redledger test`).
+- Any real-world fraud rate, customer, or security guarantee.
