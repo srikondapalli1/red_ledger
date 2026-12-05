@@ -49,3 +49,18 @@
 @media (max-width: 760px) { .architecture-track { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 460px) { .architecture-track { grid-template-columns: 1fr; } }
 @media (prefers-reduced-motion: reduce) { .architecture-handoff::after { animation: none; } }
+@media (min-width: 761px) {
+  .architecture-track[aria-label="Agent connection and benchmark workflow"] > li:not(:last-child)::before {
+    content: "";
+    position: absolute;
+    z-index: 1;
+    top: 50%;
+    right: -.24rem;
+    width: .42rem;
+    height: .42rem;
+    background: var(--bg-page, white);
+    border-top: 1px solid var(--diagram-accent);
+    border-right: 1px solid var(--diagram-accent);
+    transform: rotate(45deg);
+  }
+}
