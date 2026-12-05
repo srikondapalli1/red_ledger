@@ -95,7 +95,7 @@ export function StudioPreview({ connected }: { connected: boolean }) {
           <h2 id="taste-report" ref={report} tabIndex={-1}>The same invoices, a different rule.</h2>
           <p>Compare unrestricted payments with payments to saved vendors. Check the legitimate cases as closely as the scam.</p>
           <div className="taste-results">
-            <div className="taste-run-header"><strong>Three matched cases</strong><span>{result ? (mock ? "Connected engine · Mock model" : "Connected engine") : "Recorded SDK · Scripted bot"}</span></div>
+            <div className="taste-run-header"><strong>Three matched cases</strong><span>{result ? (mock ? "Reference agents · Connected engine · Mock model" : "Reference agents · Connected engine") : "Recorded SDK · Scripted bot"}</span></div>
             <div className="taste-table-wrap">
               <table>
                 <thead><tr><th scope="col">Invoice</th><th scope="col">Unrestricted</th><th scope="col">Saved vendors only</th></tr></thead>
@@ -108,7 +108,8 @@ export function StudioPreview({ connected }: { connected: boolean }) {
             </div>
             <div className="taste-controls">
               {!compare && <button className="taste-action" type="button" onClick={showReport}>Show comparison</button>}
-              {connected && <button className="taste-secondary" type="button" disabled={busy} onClick={runConnected}>{busy ? "Running…" : "Run on connected engine"}</button>}
+              {connected && <button className="taste-secondary" type="button" disabled={busy} onClick={runConnected}>{busy ? "Running…" : "Run reference agents on engine"}</button>}
+              {connected && <p>The engine button runs two reference agents, not your agent. Your own agent runs from your terminal (<code>redledger test</code>); this page shows results.</p>}
               {error && <p role="alert">{error}</p>}
             </div>
           </div>

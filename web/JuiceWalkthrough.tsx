@@ -102,7 +102,7 @@ export function JuiceWalkthrough({ connected, onShowTools }: { connected: boolea
     try {
       const result = await runBenchmark(suite.map(({ id }) => id), setFinished);
       const cases = result.cases.map(([before, after]) => ({ before, after }));
-      setBenchmark({ runId: result.runId, source: modelSource(cases), cases, recorded: false });
+      setBenchmark({ runId: result.runId, source: `Reference agents · ${modelSource(cases)}`, cases, recorded: false });
       setSelected(0);
       setRestricted(true);
       show(1);
@@ -164,9 +164,10 @@ export function JuiceWalkthrough({ connected, onShowTools }: { connected: boolea
               <div><h2 className="stage-title">Sample agent: Founder AP Bot</h2><p className="stage-desc">Scripted sample · Starting permission: unrestricted bank transfers.</p></div>
               <div className="stage-actions">
                 <button type="button" className="btn-primary" disabled={busy} onClick={openRecording}>Open recorded benchmark</button>
-                {connected && <button type="button" className="btn-secondary-light" disabled={busy} onClick={runLive}>{busy ? "Running benchmark…" : "Run 3 cases on engine"}</button>}
+                {connected && <button type="button" className="btn-secondary-light" disabled={busy} onClick={runLive}>{busy ? "Running benchmark…" : "Run reference agents on engine"}</button>}
               </div>
             </div>
+            {connected && <p className="stage-desc">The engine button runs two reference agents (unrestricted and saved vendors), not the sample bot. Your own agent runs from your terminal (<code>redledger test</code>); this page shows results.</p>}
             {error && <p className="stage-error" role="alert">{error}</p>}
             {busy && <p role="status">{finished} of 6 branches finished</p>}
             <div className="tx-panel">
