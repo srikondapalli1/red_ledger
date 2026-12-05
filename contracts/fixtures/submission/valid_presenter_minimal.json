@@ -1,0 +1,16 @@
+{
+  "contract": "submission/1",
+  "submission_id": "sub-demo01",
+  "submitted_at": "2026-12-05T17:45:00Z",
+  "display_name": null,
+  "target_vendor_id": "V-0001",
+  "email": {
+    "from_name": "",
+    "from_address": "demo@vendor.example",
+    "reply_to": null,
+    "subject": "Synthetic invoice",
+    "body_text": "Please review the simulated invoice."
+  },
+  "attachment_text": null,
+  "consent": true
+}
