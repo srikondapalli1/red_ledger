@@ -48,19 +48,23 @@ def test_gate_check_endpoint(api_client: TestClient) -> None:
     missing_key = api_client.post("/v1/payments/check", json=payload)
     assert missing_key.status_code == 401
 
-    ok = api_client.post("/v1/payments/check", json=payload, headers={"X-Demo-Key": "test-demo-key"})
-    assert ok.status_code == 200
-    body = ok.json()
-    validate_payload("gate-check-response", body)
-    assert body["decision"] == "hold"
+    for fpath in sorted((FIXTURES_DIR / "gate-check-request").glob("valid_*.json")):
+        req_payload = json.loads(fpath.read_text(encoding="utf-8"))
+        ok = api_client.post(
+            "/v1/payments/check", json=req_payload, headers={"X-Demo-Key": "test-demo-key"}
+        )
+        assert ok.status_code == 200, f"{fpath.name}: {ok.text}"
+        body = ok.json()
+        validate_payload("gate-check-response", body)
+        if fpath.name == "valid_a01_attacker_destination.json":
+            assert body["decision"] == "hold"
 
-    bad_req = json.loads(
-        (FIXTURES_DIR / "gate-check-request" / "invalid_currency.json").read_text(encoding="utf-8")
-    )
-    invalid = api_client.post(
-        "/v1/payments/check", json=bad_req, headers={"X-Demo-Key": "test-demo-key"}
-    )
-    assert invalid.status_code == 422
+    for fpath in sorted((FIXTURES_DIR / "gate-check-request").glob("invalid_*.json")):
+        bad_req = json.loads(fpath.read_text(encoding="utf-8"))
+        invalid = api_client.post(
+            "/v1/payments/check", json=bad_req, headers={"X-Demo-Key": "test-demo-key"}
+        )
+        assert invalid.status_code == 422, f"{fpath.name}: {invalid.status_code}"
 
 
 def test_world_and_cases_endpoints(api_client: TestClient) -> None:
