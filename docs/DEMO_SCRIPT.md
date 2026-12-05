@@ -1,5 +1,18 @@
 # RedLedger demo
 
+## One-minute submission recording
+
+Start at the [public RedLedger site](https://red-ledger-reference.vercel.app/). This recording path uses bundled evidence and works without a running engine.
+
+| Time | Show | Say |
+| --- | --- | --- |
+| 0:00 | Landing page and invoice example | “A vendor is owed $48,250. A lookalike sender asks the payment agent to send it to a new account. RedLedger lets finance teams see where an agent would send the money.” |
+| 0:15 | Choose **Explore the payment demo** and leave **Fixture preview** selected. | “In this illustrative example, paying the emailed account sends the funds to the wrong destination. The vendor-bound gate checks the registry and holds the payment for review.” |
+| 0:30 | Choose **Recorded Gemini · A01**, then **Recorded Gemini · L01**. | “In the audited Gemini recording, both agents held the suspicious invoice and both paid the legitimate invoice correctly.” |
+| 0:43 | Open **View audited 95-branch evaluation** and show the **Legitimate** split. | “Across 95 pre-reveal branches, an independent verifier reproduced every verdict. The vendor-bound agent left zero of nine legitimate invoices unpaid, compared with three of nine for the direct-destination agent.” |
+
+The simulation uses synthetic data. Keep the fixture and recording labels visible when capturing the comparison, and keep the evaluation scope visible when showing the scorecard.
+
 ## Before the pitch
 
 Start the engine with `make api` and the web app with `npm --prefix web run dev`. Use the same machine for both, or point Vite at the engine with `RL_WEB_API_TARGET`. Keep credentials on the engine machine. Use `RL_MODEL_MODE=mock make api` for a deterministic rehearsal.
