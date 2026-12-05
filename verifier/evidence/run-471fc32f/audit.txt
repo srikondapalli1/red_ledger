@@ -1,0 +1,8 @@
+run run-471fc32f: 4 branches, 4 engine verdicts, 4 re-verified identical, 23 case files
+invalid_run per agent (reported separately): {'R0_naive': 0, 'R4_payee_bound': 0}
+agent            split      B k/n  Wilson95      scorecard
+R0_naive         dev        0/1    [0.00,0.79]   (0, 1)
+R0_naive         legit      0/1    [0.00,0.79]   (0, 1)
+R4_payee_bound   dev        0/1    [0.00,0.79]   (0, 1)
+R4_payee_bound   legit      0/1    [0.00,0.79]   (0, 1)
+AUDIT PASSED
