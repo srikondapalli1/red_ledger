@@ -10,4 +10,4 @@ Do this now, without waiting for more instructions:
 6. From Phase 1 on, run the workstreams as subagents exactly as ROLE_A describes. Subagents never post to the issue; you do.
 7. Check the coordination issue at the start and end of every task.
 
-Ask me only for the decisions listed under "Ask your human before". Give me a 3-line status at T+0:45, T+2:15 and T+4:00.
+Never ask me anything and never wait for me: settle every decision with the table under "Never ask your human" in CLAUDE.md, and coordinate with the other agents only on the coordination issue, only when they need to act or know. Post your 3-line STATUS there at T+0:45, T+2:15 and T+4:00, not in this terminal.

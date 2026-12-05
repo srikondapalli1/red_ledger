@@ -292,7 +292,7 @@ The event page (checked 2026-12-05) lists eight partners: Google DeepMind, Coder
 - Monk builds agents that get companies paid: collections by email and voice, and invoice submission into buyers' AP portals. RedLedger tests the accounts-payable agent that receives those messages.
 - The cost is two-sided. If the AP agent is fooled, the real vendor isn't paid. If it overcorrects and holds everything, collections stall. RedLedger measures both (losses and false holds), which is why the legit cases matter as much as the attacks.
 - A writes L01 to L09 to look like what receivables automation really sends: payment reminders, statements, past-due notices, and verified remittance changes (L07 to L09). Synthetic vendors only; never Monk's name or message format.
-- No integration is planned: we found no public API docs. If Monk offers a sandbox at the event, the one fitting use is generating legit reminder emails for L-cases. Ask your human first.
+- No integration is planned: we found no public API docs. If Monk offers a sandbox at the event, the one fitting use is generating legit reminder emails for L-cases, and only if a human posts the go-ahead on the coordination issue. Agents don't ask for it.
 - Expect Monk's judges to ask how a legitimate bank change gets through. The answer is the callback to the phone on file (L07 to L09).
 
 **You.com. Should.**
@@ -357,13 +357,13 @@ The event page (checked 2026-12-05) lists eight partners: Google DeepMind, Coder
 - [ ] Sponsor prizes and judging criteria (the event page lists none).
 - [ ] Whether a pre-written spec pack is allowed (the event page doesn't say).
 
-Each human tells their own lead session the decisions. A's session posts them in one `STATUS` message, so all three sessions know which providers are live. B's human hands the provider and MongoDB values to A's human in person, so the engine's machine can run them (`.env.example`).
+A's human posts the decisions on the coordination issue as one message with `from=A-human` (no secrets, only which providers are live), and each human puts their keys in their own `.env`. B's human also copies the provider and MongoDB values into A's `.env` in person, so the engine's machine can run them (`.env.example`). Agents never ask for any of this: until the message appears, they go by which keys are set in their `.env`, and a missing key means the fallback.
 
 ## 14. Timeline (T = hacking start, `RL_T0`)
 
 | T+ | A (engine) | B (independence) | C (surface) | Gate |
 |---|---|---|---|---|
-| 0:00 | Repo bootstrap, CI, contract checker (py) | Pull A's bootstrap; meanwhile start the verifier against the seed fixtures | Web scaffold, contract checker (ts), mock API from fixtures | HELLO from all three · humans run the sponsor kickoff checklist (§13.4), A posts the decisions as `STATUS` |
+| 0:00 | Repo bootstrap, CI, contract checker (py) | Pull A's bootstrap; meanwhile start the verifier against the seed fixtures | Web scaffold, contract checker (ts), mock API from fixtures | HELLO from all three · humans run the sponsor kickoff checklist (§13.4), A's human posts the decisions on the issue |
 | 0:15 to 0:45 | Finalize fixtures A produces | Finalize fixtures B produces | Finalize fixtures C produces | All FIXTURE_READY + every consumer's ACK → **CONTRACTS_LOCKED by 0:45** |
 | 0:45 to 2:15 | World, branching, Gemini client + replay cache, R0/R1/R4, runner, gate, property tests, API | Verifier + tests, held-out cases, counterparty adapter (local checks first, then the chosen web provider) | Grid, trace viewer, scorecard view, gate demo page (against the mock API) | **HELDOUT_SEALED by 1:30** |
 | 2:15 | | | | **Integration checkpoint 1**: one case end to end on screen |

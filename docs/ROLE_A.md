@@ -64,6 +64,6 @@ Exit criteria (Integration checkpoint 1, T+2:15): A01 runs for R0 and R4 end to 
 - `make contracts`, `make verify-provider-a` and `make smoke` are green on `main`.
 - The scorecard on screen comes from a real run, and its notes say "synthetic data".
 
-## Ask your human before
+## Decisions
 
-Breaking contract changes, cutting anything outside the SPEC §15 cut-list order, changing success criteria in SPEC §10, any work after `FREEZE` that isn't a bug fix, adding a sponsor integration not in SPEC §13, using a paid service or key your human hasn't given you.
+Never ask your human anything; settle every decision with the table under "Never ask your human" in `CLAUDE.md`, and talk to B and C only on the coordination issue. Never change the success criteria in SPEC §10.

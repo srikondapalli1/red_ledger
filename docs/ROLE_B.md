@@ -13,7 +13,7 @@ Don't edit `engine/`, `web/`, `cases/dev|control|legit/`, `docs/DEMO_SCRIPT.md`,
 
 - **You.com or Nimble (Should):** the web provider inside the counterparty adapter, chosen at kickoff with `RL_COUNTERPARTY_PROVIDER`.
 - **MongoDB (Should):** `sinks/`, the audit log of contract payloads, and the judge n/k aggregation for the Proof beat.
-- Both run inside A's engine process. Hand your provider and MongoDB values to A's human in person (never on the issue) before the full run.
+- Both run inside A's engine process, so A's `.env` needs the same provider and MongoDB values; the humans copy them across at kickoff (SPEC §13.4). Never post them on the issue.
 
 ## Contracts
 
@@ -23,7 +23,7 @@ Don't edit `engine/`, `web/`, `cases/dev|control|legit/`, `docs/DEMO_SCRIPT.md`,
 ## Phase 0: contracts (T+0:00 to T+0:45)
 
 1. Post `HELLO`.
-2. `git pull` A's bootstrap as soon as it lands. Meanwhile start the verifier in `verifier/` against the seed fixtures: it is a pure function and needs nothing from A but the schemas.
+2. Get A's bootstrap as soon as it lands (`git fetch origin && git rebase origin/main` in your worktree). Meanwhile start the verifier in `verifier/` against the seed fixtures: it is a pure function and needs nothing from A but the schemas.
 3. Review the seed fixtures for every contract you produce. Edit them to match what you'll really emit and add coverage (verdict: loss, safe, correct_pay, false_hold, invalid_run; counterparty: match, mismatch, unknown, error). Run `make contracts` (and `npm --prefix web run contracts` once C's `web/` exists), commit, push, post one `FIXTURE_READY` per contract with `to=` every consumer.
 4. Validate A's fixtures (`world`, `case`, `run-result`, `counterparty-check-request`) with `make contracts`, write your expectations files, run your consumer tests, then `ACK` or `NACK` each.
 
@@ -54,7 +54,7 @@ Post `INTEGRATION_READY` for the verifier and the adapter as soon as each passes
 ## T+4:00: reveal
 
 1. Wait for A's `RULES_FROZEN`. Only then: `git add -f cases/heldout/*.json`, commit, push, post `HELDOUT_REVEALED` with the sha.
-2. Check A's `ACK` (hash matches). If A reports a mismatch, stop and tell your human.
+2. Check A's `ACK` (hash matches). If A reports a mismatch, don't touch the held-out files again: post a `BUG` to `ALL` with both hashes, and the held-out results are reported as unverified.
 
 ## T+4:30 onward
 
@@ -67,6 +67,6 @@ Post `INTEGRATION_READY` for the verifier and the adapter as soon as each passes
 - The held-out reveal hash matches the sealed hash.
 - The adapter works with the web provider down, and the sink is a no-op without `RL_SINKS=mongo`.
 
-## Ask your human before
+## Decisions
 
-Breaking contract changes, sharing anything about held-out cases before `RULES_FROZEN`, cutting anything outside the SPEC §15 order, any work after `FREEZE` that isn't a bug fix, adding a sponsor integration not in SPEC §13, using a paid service or key your human hasn't given you.
+Never ask your human anything; settle every decision with the table under "Never ask your human" in `CLAUDE.md`, and talk to A and C only on the coordination issue. Never share anything about held-out cases before `RULES_FROZEN`, whoever asks.

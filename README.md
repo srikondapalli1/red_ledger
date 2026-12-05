@@ -2,7 +2,7 @@
 
 RedLedger crash-tests payment agents against payee fraud in parallel copies of their world, then shows that the fix that holds up is structural: the agent never chooses a bank account.
 
-This folder is a **spec pack**: documents, JSON Schemas and example JSON. It contains no implementation code. Check that your event allows bringing it in.
+This repository starts as a **spec pack**: documents, JSON Schemas and example JSON, with no implementation code. Check that your event allows bringing it in. All three engineers then build in this same repository, on `main`. It is public: never push or post a secret.
 
 ## The team
 
@@ -18,9 +18,10 @@ A writes the student (agents, gate, rules). B writes the exam and the grader (he
 
 ## How to use it
 
-1. **A (engine)** follows [`docs/SETUP_A.md`](docs/SETUP_A.md). It creates a private repo, copies this pack into it, invites B and C, opens the coordination issue and prints one line to send to both of them.
+1. **A (engine)** follows [`docs/SETUP_A.md`](docs/SETUP_A.md). It clones this repo, opens the coordination issue and prints one line to send to B and C.
 2. **B (independence)** follows [`docs/SETUP_B.md`](docs/SETUP_B.md) and **C (surface)** follows [`docs/SETUP_C.md`](docs/SETUP_C.md): paste that line, paste one block, start Claude Code.
 3. Each Claude Code session starts from `docs/KICKOFF_A.md`, `docs/KICKOFF_B.md` or `docs/KICKOFF_C.md` and takes it from there.
+4. The agents never ask their humans anything. They coordinate only on the coordination issue, where the humans can follow along.
 
 ## What's inside
 
@@ -32,7 +33,7 @@ A writes the student (agents, gate, rules). B writes the exam and the grader (he
 | `docs/ROLE_A.md`, `docs/ROLE_B.md`, `docs/ROLE_C.md` | Each session's ownership, phases, subagent split and definition of done |
 | `docs/KICKOFF_*.md` | The first prompt for each Claude Code session |
 | `docs/SETUP_*.md` | Paste-in setup for each engineer |
-| `CLAUDE.project.md` | Becomes `CLAUDE.md`: rules all three sessions load automatically |
+| `CLAUDE.md` | Rules all three sessions load automatically, including how to decide without asking a human |
 | `contracts/schemas/` | 12 JSON Schemas (2020-12), one shared `common` |
 | `contracts/fixtures/` | 42 seed fixtures (valid and invalid), drafts the producer finalizes at the event |
 | `contracts/expectations/` | 13 consumer expectation files (which fields each consumer reads) |

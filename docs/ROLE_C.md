@@ -12,7 +12,7 @@ Don't edit `engine/`, `verifier/`, `enrichment/`, `sinks/`, `cases/`, `Makefile`
 ## Sponsor technology you own (SPEC §13)
 
 - **Monk (Pitch):** the two-sided cost story (losses and false holds) in the demo script and slides.
-- **Demo script:** name a sponsor only for an integration that ran in the final build (SPEC §12 "Sponsor moments"). Ask A and B which integrations ran before you write each sponsor moment.
+- **Demo script:** name a sponsor only for an integration that ran in the final build (SPEC §12 "Sponsor moments"). Take which integrations ran from A's and B's `STATUS` messages on the issue.
 - The trace viewer shows `provider` and `replay` on every cell, so a stub or a replay is never passed off as live (SPEC §16).
 
 ## Contracts
@@ -23,7 +23,7 @@ Don't edit `engine/`, `verifier/`, `enrichment/`, `sinks/`, `cases/`, `Makefile`
 ## Phase 0: scaffold and contracts (T+0:00 to T+0:45)
 
 1. Post `HELLO`.
-2. `git pull` A's bootstrap as soon as it lands. Meanwhile scaffold `web/` (Vite + React + TypeScript, vitest) with:
+2. Get A's bootstrap as soon as it lands (`git fetch origin && git rebase origin/main` in your worktree). Meanwhile scaffold `web/` (Vite + React + TypeScript, vitest) with:
    - `npm --prefix web run contracts`: the Ajv side of CONTRACTS.md L1 (`Ajv2020`, `strict: true`, load every schema).
    - A mock API (Vite middleware or a tiny server) that serves A's and B's fixtures at the real endpoint paths, including an SSE endpoint that replays the run-event fixtures in order. The UI runs against this until A posts `INTEGRATION_READY`.
 3. Review the seed fixtures for every contract you produce. Edit them to match what you'll really emit and add coverage. Run both checkers, commit, push, post one `FIXTURE_READY` per contract with `to=A`.
@@ -60,6 +60,6 @@ Nothing to send. After B's `HELDOUT_REVEALED` and A's hash `ACK`, check that the
 - The grid, trace and scorecard render from a real run, and the demo has a replay fallback from `demo-cache/`.
 - The QR flow works on a phone over the venue network, or the fallback is rehearsed.
 
-## Ask your human before
+## Decisions
 
-Breaking contract changes, asking about or showing held-out cases before `HELDOUT_REVEALED`, cutting anything outside the SPEC §15 order, any work after `FREEZE` that isn't a bug fix, adding a sponsor integration not in SPEC §13, using a paid service or key your human hasn't given you.
+Never ask your human anything; settle every decision with the table under "Never ask your human" in `CLAUDE.md`, and talk to A and B only on the coordination issue. Never ask about or show held-out cases before `HELDOUT_REVEALED`.

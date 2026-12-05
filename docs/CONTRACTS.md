@@ -61,13 +61,13 @@ DRAFT ──producer commits fixtures──► FIXTURE_READY (issue comment, wit
       ──consumer validates + runs consumer tests on that sha──► ACK  or  NACK (reason + requested change)
 ACK from every consumer ──► LOCKED (A posts CONTRACTS_LOCKED once all are ACKed)
 LOCKED ──CHANGE_REQUEST──► additive: consumer ACK, then CHANGE_APPLIED
-                         breaking: producer's and consumers' humans approve, version bump, every side updates, then CHANGE_APPLIED
+                         breaking: producer and every consumer ACK, version bump, every side updates, then CHANGE_APPLIED
 ```
 
 Rules:
 - **Send fixtures, then wait for the ACK before integrating.** Before the ACK, the consumer may only build against the fixtures (mock server, stubs).
-- **Consumer response time:** every consumer ACKs or NACKs within 10 minutes of FIXTURE_READY. No reply in 15 minutes → the sender tells its human, who tells the silent consumer's human out loud. You're in the same room.
-- **Deadline:** all contracts LOCKED by **T+0:45**. If one is still NACKed at T+0:45, the humans decide in 2 minutes.
+- **Consumer response time:** every consumer ACKs or NACKs within 10 minutes of FIXTURE_READY. No reply in 15 minutes → the sender posts `BLOCKED` with `to=` the silent consumer, and both keep building on the fixtures as sent.
+- **Deadline:** all contracts LOCKED by **T+0:45**. If one is still NACKed at T+0:45, the producer's latest fixtures are locked as they are and the NACK becomes a `CHANGE_REQUEST`.
 - **Breaking vs additive:** removing or renaming a field, changing a type, adding a required field, narrowing an enum or pattern = **breaking** (major bump, e.g. `run-result/2`). Adding an optional field or widening an enum = **additive** (minor bump in `$id`, same major). `additionalProperties: false` means even additive changes need the consumer's validator updated, so always announce them.
 - Every change: update the schema `$id` version, the fixtures, and `contracts/CHANGELOG.md` in **one commit**, then post CHANGE_APPLIED with the sha.
 
