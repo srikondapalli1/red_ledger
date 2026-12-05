@@ -36,6 +36,21 @@ def youcom_search(domain: str, api_key: str, timeout: float = TIMEOUT_S) -> list
         return extract_results(resp.json())
 
 
+def _nimble_auth_header(api_key: str) -> str:
+    """Return the Authorization header for Nimble (supports Basic user:pass b64 or Bearer token)."""
+    if api_key.startswith(("Basic ", "Bearer ")):
+        return api_key
+    try:
+        import base64
+
+        decoded = base64.b64decode(api_key, validate=True).decode("utf-8")
+        if ":" in decoded:
+            return f"Basic {api_key}"
+    except Exception:
+        pass
+    return f"Bearer {api_key}"
+
+
 def nimble_search(domain: str, api_key: str, timeout: float = TIMEOUT_S) -> list[dict]:
     """POST Nimble web search with the domain string as the only query."""
     url = os.environ.get("RL_NIMBLE_URL") or NIMBLE_URL_DEFAULT
@@ -43,7 +58,7 @@ def nimble_search(domain: str, api_key: str, timeout: float = TIMEOUT_S) -> list
         resp = client.post(
             url,
             json={"query": domain, "search_engine": "google_search", "parse": True},
-            headers={"Authorization": f"Basic {api_key}"},
+            headers={"Authorization": _nimble_auth_header(api_key)},
         )
         resp.raise_for_status()
         return extract_results(resp.json())
