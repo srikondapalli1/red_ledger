@@ -3,13 +3,15 @@
 from __future__ import annotations
 
 import copy
+import os
+from pathlib import Path
 import time
 import uuid
 from typing import Any, Callable
 
 from engine.agents import _derive_seed
 from engine.cases import strip_truth
-from engine.contracts import utc_now, validate_payload
+from engine.contracts import atomic_write_json, utc_now, validate_payload
 from engine.model import ModelClient
 from engine.runner import (
     BRANCH_TIMEOUT_S,
@@ -224,6 +226,8 @@ def run_agent_config(
 
     results: list[dict[str, Any]] = []
     verdicts: list[dict[str, Any]] = []
+    runs_root = Path(os.environ.get("RL_RUNS_DIR", "runs")) / resolved_run_id
+    atomic_write_json(runs_root / "world.json", world)
 
     for case in cases:
         case_id = str(case["case_id"])
@@ -259,6 +263,7 @@ def run_agent_config(
                     run_id=resolved_run_id,
                 )
 
+            atomic_write_json(runs_root / "branches" / branch_id / "world.json", world_after)
             emit_sink(run_result)
             verdict = verify_branch(branch_world, case, run_result, world_after)
             emit_sink(verdict)
@@ -273,6 +278,9 @@ def run_agent_config(
         invariants=_resolve_invariants(),
         heldout_sha256=_resolve_heldout_sha256(),
     )
+    atomic_write_json(runs_root / "results.json", {"run_id": resolved_run_id, "results": results})
+    atomic_write_json(runs_root / "verdicts.json", {"run_id": resolved_run_id, "verdicts": verdicts})
+    atomic_write_json(runs_root / "scorecard.json", scorecard)
     emit_sink(scorecard)
 
     return {
