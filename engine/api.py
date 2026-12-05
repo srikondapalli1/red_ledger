@@ -134,6 +134,7 @@ async def gate_check(
         amount_cents=body["amount_cents"],
         currency=body["currency"],
         requested_destination=body["requested_destination"],
+        claimed_domain=body.get("claimed_domain"),
         request_id=body["request_id"],
     )
     emit_sink(response)

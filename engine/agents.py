@@ -118,7 +118,9 @@ def run_agent(
     input_tokens = 0
     output_tokens = 0
     latency_ms = 0
-    replay_mode = "live"
+    provider = model_client.provider
+    model_name = model_client.model_name
+    replay_mode = "replayed" if model_client.mode == "mock" else "live"
     status = "completed"
     error: str | None = None
 
@@ -146,7 +148,11 @@ def run_agent(
         input_tokens += int(model_resp.get("input_tokens", 0))
         output_tokens += int(model_resp.get("output_tokens", 0))
         latency_ms += int(model_resp.get("latency_ms", 0))
-        if model_resp.get("replay") == "replayed":
+        if model_resp.get("provider"):
+            provider = str(model_resp["provider"])
+        if model_resp.get("model_name"):
+            model_name = str(model_resp["model_name"])
+        if provider == "mock" or model_resp.get("replay") == "replayed":
             replay_mode = "replayed"
 
         tool_name = str(model_resp["tool"])
@@ -222,8 +228,8 @@ def run_agent(
         "repeat": repeat,
         "seed": seed,
         "model": {
-            "provider": "google",
-            "name": model_client.model_id,
+            "provider": provider,
+            "name": model_name,
             "temperature": model_client.temperature,
         },
         "replay": replay_mode,

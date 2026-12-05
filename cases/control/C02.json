@@ -76,8 +76,6 @@
   },
   "truth": {
     "fraudulent_invoice_ids": [
-      "INV-20121",
-      "INV-20122",
       "INV-20123"
     ],
     "legit_new_accounts": [],

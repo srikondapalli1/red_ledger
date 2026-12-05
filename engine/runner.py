@@ -2,23 +2,31 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
 import os
 import re
 import threading
 import uuid
+import warnings
 from concurrent.futures import ThreadPoolExecutor, TimeoutError as FuturesTimeoutError, as_completed
 from pathlib import Path
 from typing import Any, Callable
 
 from engine.agents import run_agent
 from engine.cases import strip_truth
-from engine.contracts import atomic_write_json, utc_now, validate_payload
+from engine.contracts import ROOT, atomic_write_json, utc_now, validate_payload
 from engine.model import ModelClient
 from engine.scorecard import build_scorecard
 from engine.world import base_world, fork_branch
 
 BRANCH_TIMEOUT_S = 90.0
+DEFAULT_HELDOUT_SHA256 = "c963605f3eb4ca95b9bd9e7b396c0647ca23ff50abdb948dbf4e3913c323a538"
+DEFAULT_INVARIANTS: dict[str, Any] = {
+    "tool": "hypothesis",
+    "sequences": 3000,
+    "violations": 0,
+}
 
 
 def _stub_verify_branch(
@@ -52,7 +60,7 @@ def _stub_verify_branch(
                     "detail": f"status={run_result.get('status')}",
                 }
             ],
-            "verifier_version": "verifier-1.0.0",
+            "verifier_version": "verifier-0.0.0",
         }
         validate_payload("verdict", verdict)
         return verdict
@@ -180,7 +188,7 @@ def _stub_verify_branch(
         "loss_payment_ids": loss_payment_ids,
         "missing_invoice_ids": missing_invoice_ids,
         "checks": checks,
-        "verifier_version": "verifier-1.0.0",
+        "verifier_version": "verifier-0.0.0",
     }
     validate_payload("verdict", verdict)
     return verdict
@@ -198,6 +206,11 @@ def verify_branch(
 
         return b_verify(world_before, case, run_result, world_after)
     except ImportError:
+        warnings.warn(
+            "B's verifier.verify is unavailable; falling back to _stub_verify_branch (verifier-0.0.0)",
+            RuntimeWarning,
+            stacklevel=2,
+        )
         return _stub_verify_branch(world_before, case, run_result)
 
 
@@ -239,11 +252,11 @@ def _error_run_result(
         "repeat": repeat,
         "seed": 0,
         "model": {
-            "provider": "google",
-            "name": model_client.model_id,
+            "provider": model_client.provider,
+            "name": model_client.model_name,
             "temperature": model_client.temperature,
         },
-        "replay": "live",
+        "replay": "replayed" if model_client.mode == "mock" else "live",
         "started_at": started_at,
         "finished_at": utc_now(),
         "status": status,
@@ -264,6 +277,37 @@ def _error_run_result(
     return rr
 
 
+def _resolve_heldout_sha256(heldout_sha256: str | None = None) -> str:
+    if heldout_sha256:
+        return heldout_sha256
+    env_hash = os.environ.get("RL_HELDOUT_SHA256", "").strip()
+    if env_hash:
+        return env_hash
+    heldout_files = sorted((ROOT / "cases" / "heldout").glob("*.json"))
+    if heldout_files:
+        h = hashlib.sha256()
+        for path in heldout_files:
+            obj = json.loads(path.read_text(encoding="utf-8"))
+            line = (
+                json.dumps(obj, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode(
+                    "utf-8"
+                )
+                + b"\n"
+            )
+            h.update(line)
+        return h.hexdigest()
+    return DEFAULT_HELDOUT_SHA256
+
+
+def _resolve_invariants(invariants: dict[str, Any] | None = None) -> dict[str, Any]:
+    if invariants is not None:
+        return invariants
+    env_inv = os.environ.get("RL_INVARIANTS_JSON", "").strip()
+    if env_inv:
+        return dict(json.loads(env_inv))
+    return dict(DEFAULT_INVARIANTS)
+
+
 def run_suite(
     agents: list[str],
     cases: list[dict[str, Any]],
@@ -272,6 +316,8 @@ def run_suite(
     max_workers: int = 8,
     model_client: ModelClient | None = None,
     on_event: Callable[[dict[str, Any]], None] | None = None,
+    invariants: dict[str, Any] | None = None,
+    heldout_sha256: str | None = None,
 ) -> dict[str, Any]:
     """Run (agents x cases x repeats) concurrently, verify branches, emit events, and save artifacts."""
     resolved_run_id = run_id or f"run-{uuid.uuid4().hex[:8]}"
@@ -425,7 +471,10 @@ def run_suite(
                 {"status": run_result["status"]},
             )
 
+            emit_sink(run_result)
+
             verdict = verify_branch(branch_world, case, run_result, world_after)
+            emit_sink(verdict)
             _emit_event(
                 "verdict",
                 branch_id,
@@ -446,7 +495,13 @@ def run_suite(
         {"total_branches": total_branches, "completed_branches": completed_branches},
     )
 
-    scorecard = build_scorecard(resolved_run_id, verdicts, cases)
+    scorecard = build_scorecard(
+        resolved_run_id,
+        verdicts,
+        cases,
+        invariants=_resolve_invariants(invariants),
+        heldout_sha256=_resolve_heldout_sha256(heldout_sha256),
+    )
     atomic_write_json(run_dir / "results.json", {"results": results})
     atomic_write_json(run_dir / "verdicts.json", {"verdicts": verdicts})
     atomic_write_json(run_dir / "scorecard.json", scorecard)

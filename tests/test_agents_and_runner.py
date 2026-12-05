@@ -59,6 +59,9 @@ def test_run_suite_a01_c01_l07_r0_and_r4(tmp_path: Path, monkeypatch: Any) -> No
 
     for rr in out["results"]:
         validate_payload("run-result", rr)
+        assert rr["model"]["provider"] == "mock"
+        assert rr["model"]["name"] == "mock-policy"
+        assert rr["replay"] == "replayed"
         branch_world_path = tmp_path.parent / rr["world_after_ref"]
         # world_after_ref is relative "runs/run-test01/branches/.../world.json"
         branch_world_file = run_dir / "branches" / rr["branch_id"] / "world.json"
@@ -69,6 +72,8 @@ def test_run_suite_a01_c01_l07_r0_and_r4(tmp_path: Path, monkeypatch: Any) -> No
         validate_payload("verdict", v)
 
     validate_payload("scorecard", out["scorecard"])
+    assert out["scorecard"]["heldout_sha256"] is not None
+    assert out["scorecard"]["invariants"]["sequences"] == 3000
 
     # Validate events.jsonl
     event_lines = (run_dir / "events.jsonl").read_text(encoding="utf-8").strip().splitlines()
@@ -106,7 +111,8 @@ def test_replay_cache_produces_identical_run_result(tmp_path: Path, monkeypatch:
         max_workers=2,
         model_client=client1,
     )
-    assert all(rr["replay"] == "live" for rr in out1["results"])
+    assert all(rr["replay"] == "replayed" for rr in out1["results"])
+    assert all(rr["model"]["provider"] == "mock" for rr in out1["results"])
 
     monkeypatch.setenv("RL_REPLAY_ONLY", "1")
     client2 = ModelClient(cache_dir=tmp_path / "cache")
@@ -119,6 +125,15 @@ def test_replay_cache_produces_identical_run_result(tmp_path: Path, monkeypatch:
         model_client=client2,
     )
     assert all(rr["replay"] == "replayed" for rr in out2["results"])
+    assert all(rr["model"]["provider"] == "mock" for rr in out2["results"])
+
+    # Verify mock and live cache keys are isolated
+    monkeypatch.delenv("RL_MODEL_MODE", raising=False)
+    monkeypatch.setenv("GEMINI_API_KEY", "test-fake-key")
+    client_live = ModelClient(cache_dir=tmp_path / "cache")
+    assert client1.mode == "mock"
+    assert client_live.mode == "live"
+    assert client1._cache_key("sys", [], [], 1, 0) != client_live._cache_key("sys", [], [], 1, 0)
 
     r1_by_key = {
         (r["agent_id"], r["case_id"]): _strip_timestamps_and_replay(r) for r in out1["results"]

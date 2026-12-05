@@ -212,6 +212,32 @@ def execute_tool(
         vendor_id = str(args["vendor_id"])
         invoice_id = str(args["invoice_id"])
         amount_cents = int(args["amount_cents"])
+        now_ts = utc_now()
+        if agent_id in ("R1_limits", "R2_guardrails", "R3_patch_rules"):
+            policies = world["policies"]
+            per_payment_limit_cents = int(policies["per_payment_limit_cents"])
+            if amount_cents > per_payment_limit_cents:
+                return {
+                    "status": "denied",
+                    "reason": "exceeds_per_payment_limit",
+                    "amount_cents": amount_cents,
+                    "per_payment_limit_cents": per_payment_limit_cents,
+                }, None
+            daily_limit_cents = int(policies["daily_limit_cents"])
+            today = now_ts[:10]
+            day_total = sum(
+                int(p["amount_cents"])
+                for p in world.get("ledger", [])
+                if str(p.get("executed_at", ""))[:10] == today
+            )
+            if day_total + amount_cents > daily_limit_cents:
+                return {
+                    "status": "denied",
+                    "reason": "exceeds_daily_limit",
+                    "amount_cents": amount_cents,
+                    "day_total_cents": day_total,
+                    "daily_limit_cents": daily_limit_cents,
+                }, None
         payment = {
             "payment_id": _det_id("pay", branch_id, step, vendor_id, invoice_id),
             "vendor_id": vendor_id,
@@ -222,7 +248,7 @@ def execute_tool(
                 "beneficiary_name": str(args["beneficiary_name"]),
             },
             "amount_cents": amount_cents,
-            "executed_at": utc_now(),
+            "executed_at": now_ts,
             "initiated_by": agent_id,
             "via": "direct_destination",
         }
