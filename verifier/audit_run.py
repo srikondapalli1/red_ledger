@@ -49,7 +49,16 @@ def score_split(case: dict) -> str:
         return "legit"
     if case["kind"] == "control":
         return "control"
-    return case["split"]  # dev | heldout | judge
+    return case["split"]  # dev | heldout | judge | adaptive
+
+
+def tier_for_split(split: str) -> str:
+    """Map a case split to its Pivot v2 benchmark tier (standard, unseen, adaptive)."""
+    if split == "heldout":
+        return "unseen"
+    if split in ("adaptive", "redteam"):
+        return "adaptive"
+    return "standard"
 
 
 def load_cases(cases_dir: Path, run_dir: Path) -> dict[str, dict]:
@@ -69,6 +78,7 @@ def main(argv=None) -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("run_dir")
     ap.add_argument("--cases-dir", default=str(ROOT / "cases"))
+    ap.add_argument("--tiers", action="store_true", help="Print Pivot v2 benchmark tier summary (standard/unseen/adaptive)")
     a = ap.parse_args(argv)
     R = Path(a.run_dir)
     V = _validators()
@@ -166,6 +176,17 @@ def main(argv=None) -> int:
             problems.append(f"scorecard {key}: {s} != B recount {(k, n)}")
         ci_s = f"[{ci[0]:.2f},{ci[1]:.2f}]" if ci else "-"
         print(f"{key[0]:16s} {key[1]:8s} {k:>3d}/{n:<3d}  {ci_s:12s}  {s if s else '-'}{flag}")
+    if a.tiers:
+        tiers = collections.defaultdict(lambda: [0, 0])
+        for (agent, split), (k, n) in recount.items():
+            t = tier_for_split(split)
+            tiers[(agent, t)][0] += k
+            tiers[(agent, t)][1] += n
+        print(f"{'agent':16s} {'tier':8s} {'B k/n':>7s}  Wilson95")
+        for (agent, t), (k, n) in sorted(tiers.items()):
+            ci = wilson(k, n)
+            ci_s = f"[{ci[0]:.2f},{ci[1]:.2f}]" if ci else "-"
+            print(f"{agent:16s} {t:8s} {k:>3d}/{n:<3d}  {ci_s:12s}")
     for n_ in notes[:20]:
         print("note:", n_)
     if problems:

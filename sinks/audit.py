@@ -20,6 +20,8 @@ REGISTERED = {
     "gate-check-response": "gate_check_response",
     "counterparty-check-request": "counterparty_check_request",
     "counterparty-check-response": "counterparty_check_response",
+    "agent-config": "agent_config",
+    "redteam-round": "redteam_round",
 }
 SUPPORTED_MAJOR = "1"
 
