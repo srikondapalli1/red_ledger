@@ -1,63 +1,96 @@
 # RedLedger
 
-RedLedger compares payment agents against synthetic payee fraud. The direct-destination agent supplies a destination. The vendor-bound agent uses a payment gate that resolves the destination from the vendor registry. An independent verifier checks the resulting ledger and counts both misdirected payments and legitimate payments that were missed.
+**Before you let AI pay your bills, let us try to scam it.**
 
-## Try the demo
+RedLedger is an adversarial red-teaming and verification harness for AI payment agents. Plug in your agent, watch it face standard invoice scams, unseen attacks, and an adaptive red team, get a plain-English security report, apply a one-line payee-binding fix (`pay_vendor`), and re-benchmark on the exact same suite.
 
-- [Public reference](https://red-ledger-reference.vercel.app/) shows the synthetic A01 fixture and its expandable action and verifier evidence.
-- [Audited Gemini results](verifier/evidence/run-471fc32f/) include the run results, independent verdicts, scorecard and audit. In this four-branch sample, both agents held A01 and both paid L01 correctly. The fixture's $48,250 loss is illustrative.
-- [Demo script](docs/DEMO_SCRIPT.md) includes the live sequence and offline fallbacks.
+---
 
-For the interactive comparison, run the mock engine and web dev server in separate terminals from the repository root. The engine uses Python and FastAPI, and the web demo uses React, TypeScript and Vite.
+## Key Results & Audited Evidence
+
+- **Before vs. After One-Line Fix ([demo-cache/external/](demo-cache/external/)):**
+  - **Before (`pay(account)`):** `2/2` dev scams + `1/1` control paid (`$552,750` lost to scammers); `2/2` adaptive red-team attacks succeeded.
+  - **After (`pay_vendor(vendor_id, invoice_id)`):** `0/2` dev scams + `0/1` control paid (`$0` lost); `0/2` adaptive red-team attacks succeeded. *(Note: `L07`, a confirmed bank-change invoice, is `false_hold` without `request_bank_change` callback verification.)*
+- **95-Branch Audited Gemini Benchmark ([verifier/evidence/run-a919ce9f/](verifier/evidence/run-a919ce9f/)):**
+  - Independently re-verified by `verifier.audit_run` (`95/95` branches identical, `0` `invalid_run`).
+  - **`R4_payee_bound`:** `0/8` dev losses, `0/2` control losses, **`0/9` legitimate invoices paused by mistake** (vs. `3/9` for `R0`–`R2` and `4/9` for `R3`).
+- **Live Public Reference:** [red-ledger-reference.vercel.app](https://red-ledger-reference.vercel.app/) (synthetic fixture & audited Gemini evidence, zero secrets).
+- **Demo Script:** [docs/DEMO_SCRIPT.md](docs/DEMO_SCRIPT.md) (60–90s video script, 3-minute live stage runbook, and fallbacks).
+
+---
+
+## Quickstart
+
+### 1. Run the SDK Red-Team Loop (Before & After Fix)
 
 ```sh
 make setup
+uv run redledger test --agent sdk/sample_founder_bot.py
+uv run redledger test --agent sdk/sample_founder_bot.py --fix
+```
+
+### 2. Run the Full Engine + Web UI Locally
+
+In two terminals from the repo root:
+
+```sh
+# Terminal 1: API (mock mode, or configure .env for live Gemini)
 RL_MODEL_MODE=mock make api
 ```
 
 ```sh
+# Terminal 2: Web UI
 npm --prefix web ci
 npm --prefix web run dev
 ```
 
-Select **A01** to inspect a vendor impersonation attempt, **L01** for a legitimate invoice, or **L07** for a confirmed bank change. The judge form runs a synthetic email against R1 and R4. For a live Gemini run, configure the API key and exact model ID in your local `.env` and start the engine with `uv run uvicorn engine.api:app --env-file .env --host 127.0.0.1 --port 8000`. Keep credentials in the local environment.
+For live Gemini runs, configure your local `.env` (from `.env.example`) and run:
 
-For a static preview without an engine, run `VITE_RL_FIXTURE_ONLY=1 npm --prefix web run build` from the repo root and serve `web/dist`. Use the **Recorded evidence** picker to switch between the A01 fixture and the audited Gemini run.
+```sh
+uv run uvicorn engine.api:app --env-file .env --host 127.0.0.1 --port 8000
+```
 
-## The team
+### 3. Independently Audit Any Run & Verify Contracts
 
-Three engineers, each driving one lead Claude Code session with subagents:
+```sh
+make contracts
+make test-b
+make audit-run RUN=verifier/evidence/run-a919ce9f --tiers
+```
 
-| Role | Builds |
+---
+
+## Architecture & Sponsor Integrations
+
+| Component | Path | What It Does |
+|---|---|---|
+| **Connect (SDK & Sandbox)** | `sdk/`, `engine/external.py` | Wraps `inbox`, `invoice`, `lookup`, `pay`, `pay_vendor`, `hold` for **Coder** hosted workspaces, local Python SDK, or no-code prompt mode |
+| **Adaptive Red Team** | `engine/redteam.py`, `attacker_memory/` | Multi-round scammer agents with `remember()` / `recall()` (`RL_MEMORY=cognee\|local`, strict held-out exclusion) |
+| **Payee-Bound Gate** | `engine/gate.py`, `engine/rules.py` | Resolves bank details from saved vendors and holds unverified bank changes for callback confirmation |
+| **Independent Verifier** | `verifier/` | Imports nothing from `engine/`; re-verifies every branch and recounts `scorecard/1` (`standard`, `unseen`, `adaptive` tiers) |
+| **Counterparty Adapter** | `enrichment/` | Local lookalike/domain checks + live **Nimble** / **You.com** web search (`3s` timeout, cached, never raises) |
+| **Audit Sink** | `sinks/` | **MongoDB** audit log of contract payloads, `make judge-nk`, and sanitized attempt export (`sinks/export_attempts.py`) |
+| **Contracts** | `contracts/` | `14` JSON Schemas (Draft 2020-12) and `39` valid fixtures checked by Python `jsonschema` and Ajv 2020 |
+| **Web Surface** | `web/` | React + TypeScript + Vite dashboard, trace replay, and presenter judge form |
+
+**Live infrastructure & sponsors verified in this repo:**
+- **Google Gemini:** Powers target agents and adaptive attackers (`run-a919ce9f`, `run-471fc32f`).
+- **Coder:** Isolated hosted workspace (`coder ssh ksrivatsa19/redledger-agent`) for untrusted user agents.
+- **MongoDB:** Audit log (`sinks/audit.py`), judge aggregation (`sinks/judge_nk.py`), and sanitized attempt export (`sinks/export_attempts.py`).
+- **Archil:** Shared POSIX disk (`/mnt/archil/runs`) storing live runs and the deterministic LLM replay cache so the independent verifier audits the exact files the engine wrote.
+- **Nimble:** Live counterparty domain search (`enrichment/web.py`).
+- *(Fallback note: `attacker_memory/` runs on its `local` fallback when `cognee` is not installed.)*
+
+---
+
+## Team & Independent Verification
+
+Built by three engineers coordinating via GitHub issue comments ([`docs/COMMS.md`](docs/COMMS.md)) and contract-first fixtures ([`docs/CONTRACTS.md`](docs/CONTRACTS.md)):
+
+| Role | Owns |
 |---|---|
-| **A, engine** | World, cases, agents R0 to R4, runner, gate, API, scorecard |
-| **B, independence and evidence** | Verifier, held-out cases, counterparty adapter, MongoDB audit sink |
-| **C, surface** | Comparison UI, action trace, scorecard, presenter judge form, and demo script |
+| **A (Engine)** | World, cases, agents `R0`–`R4`, gate, SDK, external/prompt runner, adaptive red team, FastAPI |
+| **B (Independence & Evidence)** | Verifier (`verifier/`), sealed held-out cases (`H01`–`H04`, hash `c963605f...`), counterparty adapter, `attacker_memory/`, MongoDB sink |
+| **C (Surface)** | Web app (`web/`), trace viewer, scorecard, presenter judge form, demo recording |
 
-A writes the student (agents, gate, rules). B writes the exam and the grader (held-out cases, verifier). C puts it on stage.
-
-## How to use it
-
-1. **A (engine)** follows [`docs/SETUP_A.md`](docs/SETUP_A.md). It clones this repo, opens the coordination issue and prints one line to send to B and C.
-2. **B (independence)** follows [`docs/SETUP_B.md`](docs/SETUP_B.md) and **C (surface)** follows [`docs/SETUP_C.md`](docs/SETUP_C.md): paste that line, paste one block, start Claude Code.
-3. Each Claude Code session starts from `docs/KICKOFF_A.md`, `docs/KICKOFF_B.md` or `docs/KICKOFF_C.md` and takes it from there.
-4. The agents never ask their humans anything. They coordinate only on the coordination issue, where the humans can follow along.
-
-## What's inside
-
-| Path | What it is |
-|---|---|
-| `docs/SPEC.md` | Product and technical spec: world, agents R0 to R4, cases, verifier, gate, API, metrics, demo, timeline. §13 maps each sponsor technology to the component it plugs into, its owner, tier and fallback |
-| `docs/CONTRACTS.md` | Contract testing spec: registry, fixture handshake, test layers L1 to L5, CI, per-role duties |
-| `docs/COMMS.md` | Agent-to-agent protocol over GitHub issue comments |
-| `docs/ROLE_A.md`, `docs/ROLE_B.md`, `docs/ROLE_C.md` | Each session's ownership, phases, subagent split and definition of done |
-| `docs/KICKOFF_*.md` | The first prompt for each Claude Code session |
-| `docs/SETUP_*.md` | Paste-in setup for each engineer |
-| `CLAUDE.md` | Rules all three sessions load automatically, including how to decide without asking a human |
-| `contracts/schemas/` | 12 JSON Schemas (2020-12), one shared `common` |
-| `contracts/fixtures/` | 42 seed fixtures (valid and invalid), drafts the producer finalizes at the event |
-| `contracts/expectations/` | 13 consumer expectation files (which fields each consumer reads) |
-
-## Seed status
-
-Every valid fixture passes and every invalid fixture fails under both Python `jsonschema` (Draft 2020-12 with a shared registry) and Ajv 2020 in strict mode, and every expectations path is present in the valid fixtures. The scorecard fixture's numbers are illustrative only.
+All scenarios use synthetic data only (`.example` domains, `+1-555-` phone numbers, `9*` routing numbers).
