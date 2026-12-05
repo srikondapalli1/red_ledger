@@ -101,3 +101,6 @@ summary:hover { color: var(--forest); }
 .saved-run input { width: 12rem; max-width: 100%; }
 .gate-result { margin: .75rem 0; border-top: 1px solid var(--line); overflow-wrap: anywhere; }
 .gate-result li p { margin: .25rem 0 .65rem; color: var(--muted); }
+.scorecard .scorecard-scope { font-weight: 650; }
+.scorecard-filter { margin: .7rem 0; }
+.scorecard-filter label { display: flex; flex-wrap: wrap; align-items: center; gap: .45rem .65rem; font-size: .875rem; font-weight: 650; }

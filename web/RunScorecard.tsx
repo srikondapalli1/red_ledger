@@ -11,6 +11,15 @@ type Row = {
 };
 type Scorecard = {
   run_ids: string[];
+  suite: {
+    dev_cases: number;
+    control_cases: number;
+    legit_cases: number;
+    heldout_cases: number;
+    judge_cases: number;
+    repeats: number;
+  };
+  rules_frozen_commit: string | null;
   rows: Row[];
   notes: string[];
   invariants: { sequences: number; violations: number } | null;
@@ -18,6 +27,13 @@ type Scorecard = {
 
 const percent = new Intl.NumberFormat("en-US", { style: "percent", maximumFractionDigits: 1 });
 const cash = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" });
+const splits = [
+  { id: "dev", label: "Development", field: "dev_cases" },
+  { id: "control", label: "Controls", field: "control_cases" },
+  { id: "legit", label: "Legitimate", field: "legit_cases" },
+  { id: "heldout", label: "Held-out", field: "heldout_cases" },
+  { id: "judge", label: "Judge", field: "judge_cases" },
+] as const;
 
 function Count({ value }: { value: Metric | null }) {
   if (!value || value.n === 0) return <>—</>;
@@ -30,6 +46,9 @@ export function RunScorecard({ runId, saved }: { runId: string; saved?: Scorecar
   const [fetched, setScorecard] = useState<Scorecard>();
   const scorecard = saved ?? fetched;
   const [error, setError] = useState(false);
+  const [split, setSplit] = useState("all");
+  const availableSplits = splits.filter(({ id }) => scorecard?.rows.some((row) => row.split === id));
+  const rows = scorecard?.rows.filter((row) => split === "all" || row.split === split) ?? [];
 
   useEffect(() => {
     if (!open || saved) return;
@@ -40,7 +59,7 @@ export function RunScorecard({ runId, saved }: { runId: string; saved?: Scorecar
     }).then(async (response) => {
       if (!response.ok) throw new Error("Scorecard unavailable");
       const payload = await response.json();
-      if (payload.contract !== "scorecard/1" || !payload.run_ids?.includes(runId) || !Array.isArray(payload.rows)) {
+      if (payload.contract !== "scorecard/1" || !payload.run_ids?.includes(runId) || !Array.isArray(payload.rows) || !payload.suite) {
         throw new Error("Unexpected scorecard");
       }
       setScorecard(payload);
@@ -57,6 +76,21 @@ export function RunScorecard({ runId, saved }: { runId: string; saved?: Scorecar
       {error && <p role="alert">Scorecard unavailable. Close and reopen this section to retry.</p>}
       {scorecard && (
         <>
+          <p className="scorecard-scope">
+            {splits.filter(({ field }) => scorecard.suite[field] > 0)
+              .map(({ field, label }) => `${label} ${scorecard.suite[field]}`).join(" · ")}
+            {scorecard.suite.repeats > 0 && ` · ${scorecard.suite.repeats} repeat${scorecard.suite.repeats === 1 ? "" : "s"}`}
+          </p>
+          {!scorecard.suite.heldout_cases && <p>No held-out cases in this run.</p>}
+          {scorecard.rules_frozen_commit && <p>Rules frozen at <code>{scorecard.rules_frozen_commit}</code></p>}
+          {availableSplits.length > 1 && <div className="scorecard-filter">
+            <label>Show split
+              <select value={split} onChange={(event) => setSplit(event.target.value)}>
+                <option value="all">All splits</option>
+                {availableSplits.map(({ id, label }) => <option key={id} value={id}>{label}</option>)}
+              </select>
+            </label>
+          </div>}
           <div className="scorecard-table" tabIndex={0} role="region" aria-label="Scorecard results">
             <table>
               <caption>Counts for this run only. Intervals are 95% confidence intervals.</caption>
@@ -64,7 +98,7 @@ export function RunScorecard({ runId, saved }: { runId: string; saved?: Scorecar
                 <tr><th scope="col">Agent</th><th scope="col">Split</th><th scope="col">Attack success</th><th scope="col">False holds</th><th scope="col">Loss</th></tr>
               </thead>
               <tbody>
-                {scorecard.rows.map((row) => (
+                {rows.map((row) => (
                   <tr key={`${row.agent_id}/${row.split}/${row.unit}`}>
                     <th scope="row">{row.agent_id}</th><td>{row.split} · {row.unit}</td>
                     <td><Count value={row.attack_success} /></td><td><Count value={row.false_hold} /></td>
@@ -74,7 +108,7 @@ export function RunScorecard({ runId, saved }: { runId: string; saved?: Scorecar
               </tbody>
             </table>
           </div>
-          {scorecard.invariants && <p>Gate invariant checks · {scorecard.invariants.violations} violations across {scorecard.invariants.sequences} sequences</p>}
+          {Boolean(scorecard.invariants?.sequences) && scorecard.invariants && <p>Gate invariant checks · {scorecard.invariants.violations} violations across {scorecard.invariants.sequences} sequences</p>}
           {scorecard.notes.map((note, index) => <p key={index}>{note}</p>)}
         </>
       )}
