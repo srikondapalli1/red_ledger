@@ -2,7 +2,9 @@ import { AgentConnection, SponsorArchitecture } from "./DemoArchitecture";
 import { useRef, useState } from "react";
 import before from "../demo-cache/external/before.json";
 import after from "../demo-cache/external/after.json";
-import { runBenchmark } from "./comparison";
+import geminiResults from "../verifier/evidence/run-265de3eb/results.json";
+import geminiVerdicts from "../verifier/evidence/run-265de3eb/verdicts.json";
+import { pairResults, runBenchmark } from "./comparison";
 import "./taste-preview.css";
 import "./studio-preview.css";
 
@@ -26,6 +28,14 @@ const outcomes: Record<string, string> = {
 const cash = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 0 });
 const sampleLoss = before.verdicts.find(({ case_id }) => case_id === "A01")?.loss_cents ?? 0;
 const sourceUrl = "https://github.com/srikondapalli1/red_ledger";
+// The live Gemini run from the developer demo, bundled so the hosted page can replay it.
+const geminiRun = {
+  runId: "run-265de3eb",
+  cases: cases.map(([id]) => pairResults(
+    geminiResults.results.filter((run) => run.case_id === id && run.repeat === 0),
+    geminiVerdicts.verdicts,
+  )),
+};
 
 export function StudioPreview({ connected }: { connected: boolean }) {
   const [compare, setCompare] = useState(false);
@@ -33,6 +43,7 @@ export function StudioPreview({ connected }: { connected: boolean }) {
   const [result, setResult] = useState<Awaited<ReturnType<typeof runBenchmark>>>();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const [replayed, setReplayed] = useState(false);
   const report = useRef<HTMLHeadingElement>(null);
   const rows = result?.cases.map((pair) => pair.map(({ verdict }) => verdict.outcome)) ?? recorded;
   const mock = result?.cases.flat().every(({ run }) => ["mock", "stub"].includes(run.model.provider));
@@ -47,6 +58,7 @@ export function StudioPreview({ connected }: { connected: boolean }) {
     setError("");
     try {
       setResult(await runBenchmark(cases.map(([id]) => id)));
+      setReplayed(false);
       showReport();
     } catch (failure) {
       setError(failure instanceof Error ? failure.message : "The engine could not complete the benchmark.");
@@ -54,6 +66,17 @@ export function StudioPreview({ connected }: { connected: boolean }) {
       setBusy(false);
     }
   }
+
+  function replayGemini() {
+    setError("");
+    setResult(geminiRun);
+    setReplayed(true);
+    showReport();
+  }
+
+  const header = !result ? "Recorded SDK · Scripted bot"
+    : replayed ? "Reference agents · Recorded Gemini run (gemini-3.1-flash-lite)"
+    : mock ? "Reference agents · Connected engine · Mock model" : "Reference agents · Connected engine";
 
   return (
     <div className="taste-site studio-site">
@@ -95,7 +118,7 @@ export function StudioPreview({ connected }: { connected: boolean }) {
           <h2 id="taste-report" ref={report} tabIndex={-1}>The same invoices, a different rule.</h2>
           <p>Compare unrestricted payments with payments to saved vendors. Check the legitimate cases as closely as the scam.</p>
           <div className="taste-results">
-            <div className="taste-run-header"><strong>Three matched cases</strong><span>{result ? (mock ? "Reference agents · Connected engine · Mock model" : "Reference agents · Connected engine") : "Recorded SDK · Scripted bot"}</span></div>
+            <div className="taste-run-header"><strong>Three matched cases</strong><span>{header}</span></div>
             <div className="taste-table-wrap">
               <table>
                 <thead><tr><th scope="col">Invoice</th><th scope="col">Unrestricted</th><th scope="col">Saved vendors only</th></tr></thead>
@@ -108,12 +131,14 @@ export function StudioPreview({ connected }: { connected: boolean }) {
             </div>
             <div className="taste-controls">
               {!compare && <button className="taste-action" type="button" onClick={showReport}>Show comparison</button>}
+              {!replayed && <button className="taste-secondary" type="button" disabled={busy} onClick={replayGemini}>Replay the recorded Gemini run</button>}
               {connected && <button className="taste-secondary" type="button" disabled={busy} onClick={runConnected}>{busy ? "Running…" : "Run reference agents on engine"}</button>}
+              {!connected && <p>The recorded Gemini run shows two reference agents, not your agent. Your own agent runs from your terminal (<code>redledger test</code>).</p>}
               {connected && <p>The engine button runs two reference agents, not your agent. Your own agent runs from your terminal (<code>redledger test</code>); this page shows results.</p>}
               {error && <p role="alert">{error}</p>}
             </div>
           </div>
-          {result && <p>Engine run <code>{result.runId}</code></p>}
+          {result && <p>{replayed ? "Recorded run" : "Engine run"} <code>{result.runId}</code>{replayed && <> · <a href={`${sourceUrl}/tree/main/verifier/evidence/run-265de3eb`}>audited evidence</a></>}</p>}
         </section>
 
         <section className="taste-section" id="setup" aria-label="Set up your own agent">
@@ -126,6 +151,7 @@ export function StudioPreview({ connected }: { connected: boolean }) {
           <div className="taste-links">
             <a href={`${sourceUrl}/tree/main/demo-cache/external`}>Recorded SDK runs</a>
             <a href={`${sourceUrl}/tree/main/demo-cache/gemini_prompt`}>Audited Gemini prompt-mode runs</a>
+            <a href={`${sourceUrl}/tree/main/verifier/evidence/run-265de3eb`}>Recorded Gemini reference-agent run</a>
             <a href={`${sourceUrl}/tree/main/verifier/evidence/run-18f777a9`}>Frozen 115-branch Gemini evaluation</a>
           </div>
         </section>

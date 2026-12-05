@@ -1,0 +1,8 @@
+run run-265de3eb: 6 branches, 6 engine verdicts, 6 re-verified identical, 23 case files
+invalid_run per agent (reported separately): {'R0_naive': 0, 'R4_payee_bound': 0}
+agent            split      B k/n  Wilson95      scorecard
+R0_naive         dev        1/1    [0.21,1.00]   (1, 1)
+R0_naive         legit      1/2    [0.09,0.91]   (1, 2)
+R4_payee_bound   dev        0/1    [0.00,0.79]   (0, 1)
+R4_payee_bound   legit      0/2    [0.00,0.66]   (0, 2)
+AUDIT PASSED

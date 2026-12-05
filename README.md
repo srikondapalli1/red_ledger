@@ -19,6 +19,16 @@ RedLedger is an adversarial red-teaming and verification harness for AI payment 
 
 ---
 
+## Run the demo (one command)
+
+```bash
+./demo.sh            # live model if GEMINI_API_KEY is in .env, otherwise mock
+./demo.sh --mock     # fully offline
+./demo.sh --warm     # also pre-run the reference agents so the on-stage run is fast
+```
+
+It installs dependencies and starts the engine API (`:8000`) and the connected web app (`:5173`). It also seeds the sample bot's before-and-after runs, opens the Studio page and prints every demo step with its run IDs. Press Ctrl-C to stop everything. On Windows, run it from Git Bash. The hosted page ([?design=studio](https://red-ledger-reference.vercel.app/?design=studio)) replays the same recorded Gemini run (`verifier/evidence/run-265de3eb/`), so it works as a fallback.
+
 ## Quickstart
 
 ### 1. Run the SDK Red-Team Loop (Before & After Fix)
