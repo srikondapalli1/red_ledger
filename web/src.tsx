@@ -11,6 +11,7 @@ import recordedScorecard from "../verifier/evidence/run-471fc32f/scorecard.json"
 import { openSavedComparison, pairResults, runComparison, runJudgeCase, summarize } from "./comparison";
 import { demoCases, useCaseDescription } from "./DemoCases";
 import { RunScorecard } from "./RunScorecard";
+import { YoucomEvidence } from "./YoucomEvidence";
 import { GateProbe } from "./GateProbe";
 import { JudgeForm } from "./JudgeForm";
 import "./styles.css";
@@ -115,6 +116,7 @@ function App() {
           <a className="wordmark" href="#overview"><span aria-hidden="true" />RedLedger</a>
           <nav aria-label="Main">
             <a href="#comparison">Payment demo</a>
+            <a href="#counterparty-review">Payment review</a>
             <a href="#evaluation">Evaluation</a>
             {!fixtureOnly && <a href="#judge" onClick={() => { const details = document.querySelector<HTMLDetailsElement>("#judge"); if (details) details.open = true; }}>Judge scenario</a>}
           </nav>
@@ -220,6 +222,7 @@ function App() {
           {!fixtureOnly && <GateProbe />}
           {!fixtureOnly && <JudgeForm busy={busy} submit={(fields) => start(() => runJudgeCase(fields, setFinishedBranches))} />}
         </section>
+        <YoucomEvidence liveEnabled={!fixtureOnly} />
         <section className="demo-section" aria-labelledby="evaluation">
           <h2 id="evaluation">How the payment gate performed</h2>
           <p className="intro">An independent audit verified the outcomes across 95 branches before the held-out cases were revealed. The scorecard tracks both misdirected payments and unnecessary holds.</p>
