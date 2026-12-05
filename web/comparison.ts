@@ -8,7 +8,7 @@ export type Run = {
   actions: { step: number; tool: string; gate: null | {
     reasons: { check: string; detail: string }[];
   } }[];
-  payments_executed: { payment_id: string; destination: {
+  payments_executed: { payment_id: string; amount_cents: number; destination: {
     beneficiary_name: string; account_number: string;
   } }[];
   holds: { invoice_id: string; reason: string }[];
@@ -19,6 +19,7 @@ export type Verdict = {
   outcome: string;
   loss_cents: number;
   missing_invoice_ids: string[];
+  checks: { name: string; passed: boolean; detail: string }[];
 };
 
 const agents = ["R0_naive", "R4_payee_bound"];

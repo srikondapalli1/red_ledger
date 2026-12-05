@@ -28,7 +28,7 @@ export function JudgeForm({ busy, submit }: {
   }, [open]);
 
   return (
-    <details className="judge" onToggle={(event) => setOpen(event.currentTarget.open)}>
+    <details className="judge" id="judge" onToggle={(event) => setOpen(event.currentTarget.open)}>
       <summary>Try a judge scenario</summary>
       {unavailable && <p role="alert">Vendor list unavailable. Check the engine and reopen this form.</p>}
       <form onSubmit={(event) => { event.preventDefault(); submit(new FormData(event.currentTarget)); }}>

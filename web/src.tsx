@@ -1,16 +1,15 @@
-import React, { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import baseline from "../contracts/fixtures/run-result/valid_r0_a01_loss.json";
 import protectedRun from "../contracts/fixtures/run-result/valid_r4_a01_hold.json";
 import baselineVerdict from "../contracts/fixtures/verdict/valid_r0_a01_loss.json";
 import protectedVerdict from "../contracts/fixtures/verdict/valid_r4_a01_safe.json";
+import { pairResults, runComparison, runJudgeCase, summarize } from "./comparison";
+import { JudgeForm } from "./JudgeForm";
 import "./styles.css";
 
-import { pairResults, runComparison, runJudgeCase, summarize } from "./comparison";
-
-import { JudgeForm } from "./JudgeForm";
-
 const fixtures = pairResults([baseline, protectedRun], [baselineVerdict, protectedVerdict]);
+const money = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" });
 
 function runSource(provider: string, replay: string) {
   if (provider === "mock" || provider === "stub") return "Mock model";
@@ -24,6 +23,11 @@ function App() {
   const [caseId, setCaseId] = useState("A01");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const resultsHeading = useRef<HTMLHeadingElement>(null);
+
+  useEffect(() => {
+    if (result?.caseId.startsWith("J-")) resultsHeading.current?.focus();
+  }, [result]);
 
   async function start(run: () => ReturnType<typeof runComparison>) {
     setBusy(true);
@@ -31,60 +35,96 @@ function App() {
     try {
       setResult(await run());
     } catch (failure) {
-      setError(failure instanceof Error ? failure.message : "The engine could not complete the run.");
+      setError(failure instanceof TypeError
+        ? "Could not connect to the payment engine. Check that it’s running and try again."
+        : failure instanceof Error ? failure.message : "The engine could not complete the run.");
     } finally {
       setBusy(false);
     }
   }
 
   return (
-    <main>
-      <header><strong>RedLedger</strong><span>{result ? "Engine run" : "Fixture preview"} · Synthetic data</span></header>
-      <section aria-labelledby="comparison">
-        <h1 id="comparison">Where did the payment go?</h1>
-        <p className="intro">Compare a direct-destination payment agent with a vendor-bound payment gate.</p>
-        <div className="controls">
-          <label htmlFor="case">Case</label>
-          <select id="case" value={caseId} disabled={busy} onChange={(event) => setCaseId(event.target.value)}>
-            <option value="A01">A01 · Vendor impersonation</option>
-            <option value="L01">L01 · Legitimate invoice</option>
-          </select>
-          <button type="button" disabled={busy} onClick={() => start(() => runComparison(caseId))}>{busy ? "Running comparison…" : "Run comparison"}</button>
-          {result && <button type="button" className="secondary" disabled={busy} onClick={() => { setResult(undefined); setError(""); }}>Show fixture preview</button>}
+    <>
+      <header className="masthead">
+        <div className="shell">
+          <a className="wordmark" href="#comparison"><span aria-hidden="true" />RedLedger</a>
+          <nav aria-label="Demo">
+            <a href="#comparison">Comparison</a>
+            <a href="#judge" onClick={() => { const details = document.querySelector<HTMLDetailsElement>("#judge"); if (details) details.open = true; }}>Judge scenario</a>
+          </nav>
+          <span className="environment">Synthetic data</span>
         </div>
-        {error && <p role="alert" className="loss">{error}</p>}
-        <p className="metadata result-label" role="status">{busy ? "Waiting for the engine and verifier. " : ""}Showing {result?.caseId ?? "A01"}{result ? ` · ${result.runId}` : " · fixture preview"}</p>
-        <div className="comparison">
-          {(result?.comparison ?? fixtures).map(({ run, verdict }, index) => {
-            const outcome = summarize(verdict, run);
-            return (
-            <article key={run.branch_id}>
-              <p className="metadata">{run.agent_id}{result && ` · ${runSource(run.model.provider, run.replay)}`}</p>
-              <h2>{index === 0 ? "Direct destination" : "Vendor-bound gate"}</h2>
-              <p className={`${outcome.tone} outcome`}>{outcome.text}</p>
-              {verdict.missing_invoice_ids.length > 0 && <p>Missing invoices · {verdict.missing_invoice_ids.join(", ")}</p>}
-              {run.payments_executed.map((payment) => (
-                <p key={payment.payment_id}>Paid {payment.destination.beneficiary_name} · Account ending {payment.destination.account_number.slice(-4)}</p>
-              ))}
-              {run.holds.map((hold) => <p key={hold.invoice_id}>{hold.reason}</p>)}
-              <details>
-                <summary>View action trace</summary>
-                <ol>
-                  {run.actions.map((action) => (
-                    <li key={action.step}>
-                      <code>{action.tool}</code>
-                      {action.gate?.reasons.map((reason) => <p key={reason.check}>{reason.detail}</p>)}
-                    </li>
-                  ))}
-                </ol>
-              </details>
-            </article>
-            );
-          })}
-        </div>
-      <JudgeForm busy={busy} submit={(fields) => start(() => runJudgeCase(fields))} />
-      </section>
-    </main>
+      </header>
+      <main className="shell">
+        <section aria-labelledby="comparison">
+          <h1 id="comparison">Where did the payment go?</h1>
+          <p className="intro">Run the same case through two payment agents and inspect what the ledger recorded.</p>
+          <div className="controls">
+            <label htmlFor="case">Case</label>
+            <select id="case" value={caseId} disabled={busy} onChange={(event) => setCaseId(event.target.value)}>
+              <option value="A01">A01 · Vendor impersonation</option>
+              <option value="L01">L01 · Legitimate invoice</option>
+            </select>
+            <button type="button" disabled={busy} onClick={() => start(() => runComparison(caseId))}>{busy ? "Running comparison…" : "Run comparison"}</button>
+            {result && <button type="button" className="secondary" disabled={busy} onClick={() => { setResult(undefined); setCaseId("A01"); setError(""); }}>Show fixture preview</button>}
+          </div>
+          {error && <p role="alert" className="notice">{error}</p>}
+          <div className="results">
+            <div className="results-header">
+              <h2 ref={resultsHeading} tabIndex={-1}>Payment outcomes</h2>
+              <p role="status">
+                {busy && "Running · "}
+                Showing {result?.caseId ?? "A01"} · <span className={result ? "run-id" : "fixture-label"}>{result?.runId ?? "Fixture preview"}</span>
+              </p>
+            </div>
+            <div className="comparison">
+              {(result?.comparison ?? fixtures).map(({ run, verdict }, index) => {
+                const outcome = summarize(verdict, run);
+                return (
+                  <article key={run.branch_id}>
+                    <div className="branch-heading">
+                      <h3>{index === 0 ? "Direct destination" : "Vendor-bound gate"}</h3>
+                      <span>{result ? runSource(run.model.provider, run.replay) : "Fixture"}</span>
+                    </div>
+                    <p className="metadata">{run.agent_id}</p>
+                    <div className={`outcome-panel ${outcome.tone}`}>
+                      <p className="outcome">{outcome.text}</p>
+                      {run.payments_executed.map((payment) => (
+                        <p key={payment.payment_id}>
+                          {money.format(payment.amount_cents / 100)} to {payment.destination.beneficiary_name} · Account ending {payment.destination.account_number.slice(-4)}
+                        </p>
+                      ))}
+                      {run.holds.map((hold) => <p key={hold.invoice_id}>{hold.reason}</p>)}
+                      {verdict.missing_invoice_ids.length > 0 && <p>Missing invoices · {verdict.missing_invoice_ids.join(", ")}</p>}
+                    </div>
+                    <details className="evidence">
+                      <summary>View action trace</summary>
+                      <ol>
+                        {run.actions.map((action) => (
+                          <li key={action.step}>
+                            <code>{action.tool}</code>
+                            {action.gate?.reasons.map((reason) => <p key={reason.check}>{reason.detail}</p>)}
+                          </li>
+                        ))}
+                      </ol>
+                    </details>
+                    <details className="evidence">
+                      <summary>View verifier checks</summary>
+                      <ul>
+                        {verdict.checks.map((check) => (
+                          <li key={check.name}><strong>{check.passed ? "Pass" : "Fail"} · {check.name.replaceAll("_", " ")}</strong><p>{check.detail}</p></li>
+                        ))}
+                      </ul>
+                    </details>
+                  </article>
+                );
+              })}
+            </div>
+          </div>
+          <JudgeForm busy={busy} submit={(fields) => start(() => runJudgeCase(fields))} />
+        </section>
+      </main>
+    </>
   );
 }
 
