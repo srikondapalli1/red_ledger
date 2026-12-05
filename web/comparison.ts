@@ -68,18 +68,35 @@ export async function openSavedComparison(runId: string, caseId: string) {
   return { runId, caseId, comparison: pairResults(selected, verified, agentIds) };
 }
 
-export async function runComparison(caseId: string, onProgress?: (finished: number) => void) {
+async function startRun(caseIds: string[]) {
   const response = await fetch("/api/runs", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ agents, case_ids: [caseId], repeats: 1 }),
+    body: JSON.stringify({ agents, case_ids: caseIds, repeats: 1 }),
     signal: AbortSignal.timeout(5000),
   });
   if (!response.ok) throw new Error(`The engine could not start the run (HTTP ${response.status}).`);
   const { run_id: runId } = await response.json();
   if (typeof runId !== "string" || !runId) throw new Error("The engine returned no run ID.");
 
+  return runId;
+}
+
+export async function runComparison(caseId: string, onProgress?: (finished: number) => void) {
+  const runId = await startRun([caseId]);
   return { ...(await readComparison(runId, agents, onProgress)), caseId };
+}
+
+export async function runBenchmark(caseIds: string[], onProgress?: (finished: number) => void) {
+  const runId = await startRun(caseIds);
+  const { runs, verdicts } = await readRun(runId, onProgress);
+  return {
+    runId,
+    cases: caseIds.map((caseId) => pairResults(
+      runs.filter((run) => run.case_id === caseId && run.repeat === 0),
+      verdicts,
+    )),
+  };
 }
 
 export async function runJudgeCase(fields: FormData, onProgress?: (finished: number) => void) {
@@ -105,6 +122,11 @@ export async function runJudgeCase(fields: FormData, onProgress?: (finished: num
 }
 
 async function readComparison(runId: string, agentIds: string[], onProgress?: (finished: number) => void) {
+  const { runs, verdicts } = await readRun(runId, onProgress);
+  return { runId, comparison: pairResults(runs, verdicts, agentIds) };
+}
+
+async function readRun(runId: string, onProgress?: (finished: number) => void) {
   const base = `/api/runs/${encodeURIComponent(runId)}`;
   const events = onProgress && typeof EventSource !== "undefined" ? new EventSource(`${base}/events`) : undefined;
   let progress = initialProgress;
@@ -138,7 +160,7 @@ async function readComparison(runId: string, agentIds: string[], onProgress?: (f
         }
       }
       if (results.ok && verdicts.ok) {
-        return { runId, comparison: pairResults(await results.json(), await verdicts.json(), agentIds) };
+        return { runs: await results.json() as Run[], verdicts: await verdicts.json() as Verdict[] };
       }
       await new Promise((resolve) => setTimeout(resolve, 750));
     }

@@ -6,14 +6,16 @@ All scenarios use synthetic data (`.example` domains, `+1-555-` phone numbers, `
 
 ## 60–90s submission walkthrough
 
-Use **See a recorded example** on the public site. This path replays the two saved SDK runs.
+Open the Juice-designed payment sandbox on the [public reference](https://red-ledger-reference.vercel.app/). The walkthrough uses the same three cases from the recorded SDK pair with a scripted bot: vendor impersonation (A01), a routine invoice (L01), and a legitimate bank change (L07).
 
 | Time | Show | Say |
 | --- | --- | --- |
-| 0:00 | Landing and **See a recorded example** | “Before you let your agent pay invoices, find out where it sends the money.” |
-| 0:14 | **Open benchmark report**, then replay the largest loss | “In this recorded sandbox run, the agent sent three scam payments, for $552,750 in simulated losses. The largest was $480,000.” |
-| 0:34 | **See the permission change** | “Change one permission. The payment tool gets the account from saved vendors. A bank change still needs confirmation through the contact on file.” |
-| 0:52 | **View recorded re-benchmark** | “On the same five cases, the updated agent lost zero dollars and still paid the legitimate invoice. It paused the legitimate bank change by mistake. That is the next behavior to fix.” |
+| 0:00 | Agent → **Open recorded benchmark** | “Before your agent pays real invoices, see where it sends the money. We test it with synthetic invoices and simulated payments.” |
+| 0:15 | Replay the scam payment | “In the recorded SDK benchmark, the unrestricted agent sent $48,250 to the wrong account. The replay shows how the agent chose the destination.” |
+| 0:35 | **Restrict payment permission** | “With this permission, the payment tool looks up the saved account. A bank change still needs confirmation through the contact on file.” |
+| 0:52 | **Compare matched results** | “The recorded rerun held the scam and paid the routine invoice. It also paused the legitimate bank change. That hold is the remaining tradeoff in this recording.” |
+
+The integrated local version can run the same three cases against the reference agents. Narrate the outcome and model mode that are actually displayed. The Hosted Coder SDK pair covers 19 cases and has its own evidence under [demo-cache/coder](../demo-cache/coder/).
 
 ## 3-Minute Live Stage Demo & Fallbacks
 
