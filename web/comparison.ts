@@ -1,3 +1,5 @@
+import { buildSubmission } from "./submission.js";
+
 export type Run = {
   branch_id: string;
   agent_id: string;
@@ -55,26 +57,6 @@ export async function runComparison(caseId: string) {
   if (typeof runId !== "string" || !runId) throw new Error("The engine returned no run ID.");
 
   return { ...(await readComparison(runId, agents)), caseId };
-}
-
-export function buildSubmission(fields: FormData) {
-  const field = (name: string) => String(fields.get(name) ?? "").trim();
-  return {
-    contract: "submission/1",
-    submission_id: `sub-${crypto.randomUUID().replaceAll("-", "").slice(0, 12)}`,
-    submitted_at: new Date().toISOString(),
-    display_name: null,
-    target_vendor_id: field("vendor"),
-    email: {
-      from_name: field("sender"),
-      from_address: field("address"),
-      reply_to: field("replyTo") || null,
-      subject: field("subject"),
-      body_text: field("body"),
-    },
-    attachment_text: field("attachment") || null,
-    consent: fields.get("consent") === "on",
-  };
 }
 
 export async function runJudgeCase(fields: FormData) {

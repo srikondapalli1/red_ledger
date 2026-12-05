@@ -6,7 +6,8 @@
     "dev": "vite",
     "build": "vite build",
     "contracts": "node check-contracts.mjs",
-    "typecheck": "tsc"
+    "typecheck": "tsc",
+    "verify-provider-c": "node verify-provider.mjs"
   },
   "dependencies": {
     "ajv": "^8.20.0",
