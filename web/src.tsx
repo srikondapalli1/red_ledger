@@ -31,6 +31,7 @@ function recordedComparison(caseId: string) {
 
 function runSource(provider: string, replay: string) {
   if (provider === "mock" || provider === "stub") return "Mock model";
+  if (provider === "sdk") return "SDK agent";
   if (provider === "google" && replay === "replayed") return "Gemini · Includes replay";
   if (provider === "google" && replay === "live") return "Gemini · Live";
   return "Model mode unverified";
@@ -151,7 +152,7 @@ function App() {
               </p>
             </div>
             {shown?.comparison.length === 1 && <p className="single-agent">
-              This run holds one agent for {shown.caseId}, recorded as {shown.comparison[0].run.agent_id}. Its results don’t say whether that is a reference agent or your own, so the column is named by payment permission. To compare before and after, open each run ID in turn.
+              One agent in this run ({shown.comparison[0].run.agent_id} · {shown.comparison[0].run.agent_id === "R4_payee_bound" ? "saved vendors only" : "direct payments"}). Open its before or after run to compare.
             </p>}
             <div className={shown?.comparison.length === 1 ? "comparison single" : "comparison"}>
               {(shown?.comparison ?? fixtures).map(({ run, verdict }) => {
