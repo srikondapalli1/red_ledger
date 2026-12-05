@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useId, useState } from "react";
 
 type Metric = { k: number; n: number; ci95: number[] };
 type Row = {
@@ -47,6 +47,7 @@ export function RunScorecard({ runId, saved }: { runId: string; saved?: Scorecar
   const scorecard = saved ?? fetched;
   const [error, setError] = useState(false);
   const [split, setSplit] = useState("all");
+  const splitId = useId();
   const availableSplits = splits.filter(({ id }) => scorecard?.rows.some((row) => row.split === id));
   const rows = scorecard?.rows.filter((row) => split === "all" || row.split === split) ?? [];
 
@@ -84,12 +85,11 @@ export function RunScorecard({ runId, saved }: { runId: string; saved?: Scorecar
           {!scorecard.suite.heldout_cases && <p>No held-out cases in this run.</p>}
           {scorecard.rules_frozen_commit && <p>Rules frozen at <code>{scorecard.rules_frozen_commit}</code></p>}
           {availableSplits.length > 1 && <div className="scorecard-filter">
-            <label>Show split
-              <select value={split} onChange={(event) => setSplit(event.target.value)}>
-                <option value="all">All splits</option>
-                {availableSplits.map(({ id, label }) => <option key={id} value={id}>{label}</option>)}
-              </select>
-            </label>
+            <label htmlFor={splitId}>Show split</label>
+            <select id={splitId} value={split} onChange={(event) => setSplit(event.target.value)}>
+              <option value="all">All splits</option>
+              {availableSplits.map(({ id, label }) => <option key={id} value={id}>{label}</option>)}
+            </select>
           </div>}
           <div className="scorecard-table" tabIndex={0} role="region" aria-label="Scorecard results">
             <table>
