@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 
-type Metric = { k: number; n: number; ci95: [number, number] };
+type Metric = { k: number; n: number; ci95: number[] };
 type Row = {
   agent_id: string;
   split: string;
@@ -25,13 +25,14 @@ function Count({ value }: { value: Metric | null }) {
   return <>{value.k}/{value.n} <small>{percent.format(low)}–{percent.format(high)} CI</small></>;
 }
 
-export function RunScorecard({ runId }: { runId: string }) {
+export function RunScorecard({ runId, saved }: { runId: string; saved?: Scorecard }) {
   const [open, setOpen] = useState(false);
-  const [scorecard, setScorecard] = useState<Scorecard>();
+  const [fetched, setScorecard] = useState<Scorecard>();
+  const scorecard = saved ?? fetched;
   const [error, setError] = useState(false);
 
   useEffect(() => {
-    if (!open) return;
+    if (!open || saved) return;
     const controller = new AbortController();
     setError(false);
     fetch(`/api/scorecard?run_id=${encodeURIComponent(runId)}`, {
@@ -47,7 +48,7 @@ export function RunScorecard({ runId }: { runId: string }) {
       if (!controller.signal.aborted) setError(true);
     });
     return () => controller.abort();
-  }, [open, runId]);
+  }, [open, runId, saved]);
 
   return (
     <details className="scorecard" onToggle={(event) => setOpen(event.currentTarget.open)}>

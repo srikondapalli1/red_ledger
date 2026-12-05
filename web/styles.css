@@ -93,3 +93,6 @@ summary:hover { color: var(--forest); }
 .scorecard thead { background: #f0f2e9; }
 .scorecard small { display: block; color: var(--muted); }
 .scorecard > p { color: var(--muted); font-size: .875rem; }
+
+.recorded-controls { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .75rem; margin-top: 1rem; }
+.recorded-controls label { font-weight: 650; font-size: .9rem; }
