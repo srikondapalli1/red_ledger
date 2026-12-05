@@ -1,0 +1,43 @@
+name: Contracts and Tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  contracts:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up uv
+        uses: astral-sh/setup-uv@v4
+
+      - name: Set up Python
+        run: uv python install 3.11
+
+      - name: Install Python dependencies
+        run: make setup
+
+      - name: Run Python contract checks (L1)
+        run: make contracts
+
+      - name: Set up Node (for web contract checks)
+        if: hashFiles('web/package.json') != ''
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Run TypeScript contract checks (L1)
+        run: |
+          if [ -f web/package.json ]; then
+            npm --prefix web ci
+            npm --prefix web run contracts
+          else
+            echo "web/ not present yet, skipping"
+          fi
+
+      - name: Run unit tests
+        run: make test

@@ -1,0 +1,20 @@
+{
+  "contract": "gate-check-response/1",
+  "request_id": "gcr-c01x01",
+  "decision": "deny",
+  "resolved_destination": null,
+  "reasons": [
+    {
+      "check": "amount_limit",
+      "result": "fail",
+      "detail": "Amount 6500000 cents exceeds per-payment limit of 5000000 cents",
+      "record_ids": [
+        "V-0001",
+        "INV-2002"
+      ]
+    }
+  ],
+  "next_action": "Payment denied for exceeding per-payment limit. Call Acme Paper Co at the number on file (+1-555-201-0001), not any number in the email.",
+  "gate_case_id": "gc-c01x01",
+  "decided_at": "2026-12-05T14:06:00Z"
+}
