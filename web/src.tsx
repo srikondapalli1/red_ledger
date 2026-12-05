@@ -6,6 +6,7 @@ import baselineVerdict from "../contracts/fixtures/verdict/valid_r0_a01_loss.jso
 import protectedVerdict from "../contracts/fixtures/verdict/valid_r4_a01_safe.json";
 import recordedResults from "../verifier/evidence/run-471fc32f/results.json";
 import recordedVerdicts from "../verifier/evidence/run-471fc32f/verdicts.json";
+import evaluationScorecard from "../verifier/evidence/run-a919ce9f/scorecard.json";
 import recordedScorecard from "../verifier/evidence/run-471fc32f/scorecard.json";
 import { openSavedComparison, pairResults, runComparison, runJudgeCase, summarize } from "./comparison";
 import { demoCases, useCaseDescription } from "./DemoCases";
@@ -175,6 +176,8 @@ function App() {
             </div>
           </div>
           {shown && <RunScorecard key={shown.runId} runId={shown.runId} saved={recordedCase ? recordedScorecard : undefined} />}
+          <RunScorecard runId={evaluationScorecard.run_ids[0]} saved={evaluationScorecard}
+            label="View audited 95-branch evaluation" initialSplit="legit" />
           {!fixtureOnly && <GateProbe />}
           {!fixtureOnly && <JudgeForm busy={busy} submit={(fields) => start(() => runJudgeCase(fields, setFinishedBranches))} />}
         </section>
