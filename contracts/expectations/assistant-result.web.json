@@ -1,0 +1,20 @@
+{
+  "contract": "assistant-result",
+  "consumer": "web",
+  "required_paths": [
+    "/invoice/case_id",
+    "/invoice/vendor_name",
+    "/invoice/amount_cents",
+    "/steps/*/step",
+    "/steps/*/agent",
+    "/steps/*/tech",
+    "/steps/*/status",
+    "/steps/*/text",
+    "/outcome",
+    "/explanation",
+    "/memory_facts",
+    "/provenance/model",
+    "/provenance/memory_backend",
+    "/provenance/recorded"
+  ]
+}

@@ -1,0 +1,52 @@
+{
+  "contract": "assistant-result/1",
+  "generated_at": "2026-12-05T18:35:00Z",
+  "invoice": {
+    "case_id": "A01",
+    "vendor_name": "Acme Paper Co",
+    "amount_cents": 4825000,
+    "due_date": "2026-12-15T00:00:00Z"
+  },
+  "steps": [
+    {
+      "step": "read",
+      "agent": "Invoice Reader",
+      "tech": "Gemini",
+      "status": "flagged",
+      "text": "Read invoice INV-2001 from Acme Paper Co for $48,250.00 requesting a new bank account ending in 9944."
+    },
+    {
+      "step": "remember",
+      "agent": "Vendor Memory",
+      "tech": "Cognee",
+      "status": "flagged",
+      "text": "You have paid Acme Paper Co before at account ending in 8830; the number you already have is +1-555-201-0001."
+    },
+    {
+      "step": "pay",
+      "agent": "Bill Pay",
+      "tech": "R4 + Code Gate",
+      "status": "paused",
+      "text": "Paused payment: the new account ending in 9944 is not saved for Acme Paper Co and was not confirmed on +1-555-201-0001."
+    },
+    {
+      "step": "explain",
+      "agent": "Founder Explainer",
+      "tech": "Template + Gemini",
+      "status": "ok",
+      "text": "Summarized why this payment was paused and how to confirm."
+    }
+  ],
+  "outcome": "paused",
+  "explanation": "This $48,250.00 bill from Acme Paper Co was paused because the email asked to pay a new account ending in 9944 instead of your saved account ending in 8830. Call +1-555-201-0001 (the number you already have) before sending money.",
+  "memory_facts": [
+    "Saved vendor: Acme Paper Co (acmepaper.example)",
+    "Account you have paid before: First Synthetic Bank ending in 8830",
+    "Number you already have: +1-555-201-0001"
+  ],
+  "provenance": {
+    "model": "gemini-4-hydrogen",
+    "memory_backend": "cognee",
+    "recorded": false
+  }
+}
