@@ -1,0 +1,51 @@
+.architecture {
+  --diagram-line: #9f938358;
+  --diagram-accent: #e4483e;
+  --diagram-surface: #aaa09314;
+  line-height: 1.5;
+  scroll-margin-top: 1.25rem;
+}
+.taste-site .architecture { --diagram-accent: #25774c; --diagram-line: #d8e2da; --diagram-surface: #edf5ef; }
+.architecture h2 { margin: 0 0 .65rem; }
+.architecture > p { max-width: 64ch; margin: 0 0 1rem; }
+.architecture-track {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  list-style: none;
+  padding: 0;
+  margin: 1.1rem 0;
+  gap: 1px;
+  background: var(--diagram-line);
+  border: 1px solid var(--diagram-line);
+  border-radius: .65rem;
+}
+.architecture-track > li { position: relative; padding: .85rem; background: var(--bg-page, white); min-width: 0; }
+.architecture-track > li:first-child { border-radius: .6rem 0 0 .6rem; }
+.architecture-track > li:last-child { border-radius: 0 .6rem .6rem 0; }
+.architecture-track > li > strong { display: block; margin-bottom: .38rem; }
+.architecture-track span { display: block; font-size: .87rem; }
+.architecture-track > li.architecture-handoff { box-shadow: inset 0 -3px var(--diagram-accent); }
+.architecture-handoff::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 3px;
+  background: currentColor;
+  transform-origin: left;
+  animation: architecture-signal .7s .3s ease-out both;
+  opacity: 0;
+}
+@keyframes architecture-signal { from { transform: scaleX(0); opacity: .6; } to { transform: scaleX(1); opacity: 0; } }
+.architecture-command { background: var(--diagram-surface); padding: .75rem .9rem; border-radius: .5rem; }
+.architecture-command p { margin: 0 0 .45rem; }
+.architecture-command pre { margin: 0; overflow: auto; white-space: pre; }
+.architecture-links { display: flex; gap: .6rem 1.25rem; flex-wrap: wrap; margin-top: .75rem; }
+.architecture a { color: inherit; text-decoration: underline; text-underline-offset: .19em; }
+.architecture-sponsors { margin-block: 2rem 0; }
+.architecture-sponsors .architecture-track ul { padding: 0; margin: 0; list-style: none; }
+.architecture-sponsors .architecture-track ul li + li { margin-top: .65rem; }
+.architecture-note { font-size: .875rem; }
+@media (max-width: 760px) { .architecture-track { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 460px) { .architecture-track { grid-template-columns: 1fr; } }
+@media (prefers-reduced-motion: reduce) { .architecture-handoff::after { animation: none; } }
