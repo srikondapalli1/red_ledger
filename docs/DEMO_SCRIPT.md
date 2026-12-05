@@ -17,3 +17,5 @@ Open the comparison in Brave. Run both cases once and check the model label unde
 | 2:45 | Close on the outcomes and their source labels. | “This is a simulated ledger and a small test suite. The design puts the payment destination under the registry’s control.” |
 
 If the engine or connectivity fails, choose **Show fixture preview** or refresh the page to show the A01 fixture. Say that it is an illustrative fixture. If live inference is unavailable but the local engine works, run against the mock model and point out its label. Use observed outcomes from the run on screen.
+
+If judges ask whether the gate can accept a legitimate bank change, run **L07 · Confirmed bank change** and open the vendor-bound trace at `request_bank_change`. The mock rehearsal paid the expected $18,700 invoice after callback confirmation. Check the result on screen before making that claim about a live run.

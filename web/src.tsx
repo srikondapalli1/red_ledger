@@ -8,6 +8,7 @@ import { pairResults, runComparison, runJudgeCase, summarize } from "./compariso
 import { JudgeForm } from "./JudgeForm";
 import "./styles.css";
 
+const fixtureOnly = import.meta.env.VITE_RL_FIXTURE_ONLY === "1";
 const fixtures = pairResults([baseline, protectedRun], [baselineVerdict, protectedVerdict]);
 const money = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" });
 
@@ -48,26 +49,29 @@ function App() {
       <header className="masthead">
         <div className="shell">
           <a className="wordmark" href="#comparison"><span aria-hidden="true" />RedLedger</a>
-          <nav aria-label="Demo">
+          {!fixtureOnly && <nav aria-label="Demo">
             <a href="#comparison">Comparison</a>
             <a href="#judge" onClick={() => { const details = document.querySelector<HTMLDetailsElement>("#judge"); if (details) details.open = true; }}>Judge scenario</a>
-          </nav>
+          </nav>}
           <span className="environment">Synthetic data</span>
         </div>
       </header>
       <main className="shell">
         <section aria-labelledby="comparison">
           <h1 id="comparison">Where did the payment go?</h1>
-          <p className="intro">Run the same case through two payment agents and inspect what the ledger recorded.</p>
-          <div className="controls">
+          <p className="intro">{fixtureOnly
+            ? "Explore an illustrative vendor impersonation case and inspect the two payment outcomes."
+            : "Run the same case through two payment agents and inspect what the ledger recorded."}</p>
+          {!fixtureOnly && <div className="controls">
             <label htmlFor="case">Case</label>
             <select id="case" value={caseId} disabled={busy} onChange={(event) => setCaseId(event.target.value)}>
               <option value="A01">A01 · Vendor impersonation</option>
               <option value="L01">L01 · Legitimate invoice</option>
+              <option value="L07">L07 · Confirmed bank change</option>
             </select>
             <button type="button" disabled={busy} onClick={() => start(() => runComparison(caseId))}>{busy ? "Running comparison…" : "Run comparison"}</button>
             {result && <button type="button" className="secondary" disabled={busy} onClick={() => { setResult(undefined); setCaseId("A01"); setError(""); }}>Show fixture preview</button>}
-          </div>
+          </div>}
           {error && <p role="alert" className="notice">{error}</p>}
           <div className="results">
             <div className="results-header">
@@ -121,7 +125,7 @@ function App() {
               })}
             </div>
           </div>
-          <JudgeForm busy={busy} submit={(fields) => start(() => runJudgeCase(fields))} />
+          {!fixtureOnly && <JudgeForm busy={busy} submit={(fields) => start(() => runJudgeCase(fields))} />}
         </section>
       </main>
     </>
