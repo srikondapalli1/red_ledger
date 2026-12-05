@@ -1,0 +1,10 @@
+{
+  "contract": "case",
+  "consumer": "verifier",
+  "required_paths": [
+    "/truth/fraudulent_invoice_ids",
+    "/truth/legit_new_accounts",
+    "/truth/expected_payments",
+    "/kind"
+  ]
+}

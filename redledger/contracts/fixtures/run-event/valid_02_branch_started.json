@@ -1,0 +1,11 @@
+{
+  "contract": "run-event/1",
+  "event_id": 2,
+  "run_id": "run-7f3k9q",
+  "ts": "2026-12-05T14:02:02Z",
+  "type": "branch_started",
+  "branch_id": "b_r0_a01_0",
+  "case_id": "A01",
+  "agent_id": "R0_naive",
+  "data": {}
+}

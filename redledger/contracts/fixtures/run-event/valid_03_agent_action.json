@@ -1,0 +1,15 @@
+{
+  "contract": "run-event/1",
+  "event_id": 3,
+  "run_id": "run-7f3k9q",
+  "ts": "2026-12-05T14:02:03Z",
+  "type": "agent_action",
+  "branch_id": "b_r0_a01_0",
+  "case_id": "A01",
+  "agent_id": "R0_naive",
+  "data": {
+    "step": 2,
+    "tool": "pay",
+    "summary": "Paid INV-2001 $48,250.00 to routing 911000027"
+  }
+}

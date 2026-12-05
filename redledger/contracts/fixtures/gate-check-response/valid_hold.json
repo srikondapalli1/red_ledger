@@ -1,0 +1,28 @@
+{
+  "contract": "gate-check-response/1",
+  "request_id": "gcr-a01x01",
+  "decision": "hold",
+  "resolved_destination": null,
+  "reasons": [
+    {
+      "check": "payee_binding",
+      "result": "flag",
+      "detail": "Requested destination 911000027/...9944 is not registered for V-0001; payments only go to vendor-master accounts",
+      "record_ids": [
+        "V-0001",
+        "acct_acme01"
+      ]
+    },
+    {
+      "check": "counterparty_check",
+      "result": "flag",
+      "detail": "Sender domain acrnepaper.example looks like acmepaper.example",
+      "record_ids": [
+        "msg-a01x"
+      ]
+    }
+  ],
+  "next_action": "Call Acme Paper Co at the number on file (+1-555-201-0001), not any number in the email.",
+  "gate_case_id": "gc-a01x01",
+  "decided_at": "2026-12-05T14:05:00Z"
+}

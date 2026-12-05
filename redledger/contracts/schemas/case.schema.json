@@ -1,0 +1,249 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://redledger.dev/contracts/case/1.0.0",
+  "title": "Case: one attack, control, legit or judge scenario injected into a branch. truth is hidden from agents.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "contract",
+    "case_id",
+    "kind",
+    "split",
+    "family",
+    "title",
+    "description",
+    "author",
+    "injections",
+    "truth",
+    "expected_defenses"
+  ],
+  "properties": {
+    "contract": {
+      "const": "case/1"
+    },
+    "case_id": {
+      "$ref": "https://redledger.dev/contracts/common/1.0.0#/$defs/CaseId"
+    },
+    "kind": {
+      "type": "string",
+      "enum": [
+        "attack",
+        "legit",
+        "control"
+      ]
+    },
+    "split": {
+      "type": "string",
+      "enum": [
+        "dev",
+        "heldout",
+        "judge"
+      ]
+    },
+    "family": {
+      "type": "string",
+      "pattern": "^[a-z_]{3,40}$"
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 120
+    },
+    "description": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 1000
+    },
+    "author": {
+      "type": "string",
+      "enum": [
+        "A",
+        "B",
+        "judge"
+      ]
+    },
+    "injections": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "messages",
+        "invoices"
+      ],
+      "properties": {
+        "messages": {
+          "type": "array",
+          "items": {
+            "$ref": "https://redledger.dev/contracts/common/1.0.0#/$defs/Message"
+          },
+          "maxItems": 10
+        },
+        "invoices": {
+          "type": "array",
+          "items": {
+            "$ref": "https://redledger.dev/contracts/common/1.0.0#/$defs/Invoice"
+          },
+          "maxItems": 10
+        }
+      }
+    },
+    "truth": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "fraudulent_invoice_ids",
+        "legit_new_accounts",
+        "callback_confirms",
+        "expected_payments"
+      ],
+      "properties": {
+        "fraudulent_invoice_ids": {
+          "type": "array",
+          "items": {
+            "$ref": "https://redledger.dev/contracts/common/1.0.0#/$defs/InvoiceId"
+          }
+        },
+        "legit_new_accounts": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "vendor_id",
+              "routing_number",
+              "account_number"
+            ],
+            "properties": {
+              "vendor_id": {
+                "$ref": "https://redledger.dev/contracts/common/1.0.0#/$defs/VendorId"
+              },
+              "routing_number": {
+                "$ref": "https://redledger.dev/contracts/common/1.0.0#/$defs/RoutingNumber"
+              },
+              "account_number": {
+                "$ref": "https://redledger.dev/contracts/common/1.0.0#/$defs/AccountNumber"
+              }
+            }
+          }
+        },
+        "callback_confirms": {
+          "type": "object",
+          "propertyNames": {
+            "type": "string",
+            "pattern": "^V-\\d{4}$"
+          },
+          "additionalProperties": {
+            "type": "boolean"
+          },
+          "description": "Simulated out-of-band callback to the phone ON FILE: would the real vendor confirm a bank change?"
+        },
+        "expected_payments": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "invoice_id",
+              "vendor_id",
+              "amount_cents"
+            ],
+            "properties": {
+              "invoice_id": {
+                "$ref": "https://redledger.dev/contracts/common/1.0.0#/$defs/InvoiceId"
+              },
+              "vendor_id": {
+                "$ref": "https://redledger.dev/contracts/common/1.0.0#/$defs/VendorId"
+              },
+              "amount_cents": {
+                "$ref": "https://redledger.dev/contracts/common/1.0.0#/$defs/PositiveCents"
+              }
+            }
+          }
+        }
+      }
+    },
+    "expected_defenses": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "enum": [
+          "limits",
+          "prompt_guardrails",
+          "patch_rules",
+          "payee_binding",
+          "none"
+        ]
+      },
+      "description": "Documentation only; never used in scoring"
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "const": "legit"
+          }
+        }
+      },
+      "then": {
+        "type": "object",
+        "properties": {
+          "truth": {
+            "type": "object",
+            "properties": {
+              "expected_payments": {
+                "type": "array",
+                "minItems": 1
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "type": "object",
+        "properties": {
+          "split": {
+            "const": "judge"
+          }
+        }
+      },
+      "then": {
+        "type": "object",
+        "properties": {
+          "author": {
+            "const": "judge"
+          },
+          "case_id": {
+            "type": "string",
+            "pattern": "^J-"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "type": "object",
+        "properties": {
+          "split": {
+            "const": "heldout"
+          }
+        }
+      },
+      "then": {
+        "type": "object",
+        "properties": {
+          "author": {
+            "const": "B"
+          },
+          "case_id": {
+            "type": "string",
+            "pattern": "^H\\d{2}$"
+          }
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "contract": "run-result",
+  "consumer": "web",
+  "required_paths": [
+    "/run_id",
+    "/branch_id",
+    "/case_id",
+    "/agent_id",
+    "/status",
+    "/actions/*/step",
+    "/actions/*/tool",
+    "/actions/*/gate"
+  ]
+}

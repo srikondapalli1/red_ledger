@@ -1,0 +1,18 @@
+{
+  "contract": "gate-check-request/1",
+  "request_id": "gcr-a01x01",
+  "vendor_id": "V-0001",
+  "invoice_id": "INV-2001",
+  "amount_cents": 4825000,
+  "currency": "USD",
+  "source": "agent",
+  "evidence_ids": [
+    "msg-a01x",
+    "INV-2001"
+  ],
+  "requested_destination": {
+    "routing_number": "911000027",
+    "account_number": "6620019944",
+    "beneficiary_name": "Acme Paper Co"
+  }
+}

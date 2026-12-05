@@ -1,0 +1,16 @@
+# local agent state and secrets
+.rl/
+.env
+# run outputs (demo-cache/ is committed at freeze)
+runs/
+# held-out cases stay local until RULES_FROZEN; reveal with: git add -f cases/heldout/*.json
+cases/heldout/*.json
+# tooling
+node_modules/
+web/dist/
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+.hypothesis/
+.DS_Store

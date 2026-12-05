@@ -1,0 +1,33 @@
+{
+  "contract": "gate-check-response/1",
+  "request_id": "gcr-l01x01",
+  "decision": "allow",
+  "resolved_destination": {
+    "account_id": "acct_acme01",
+    "routing_number": "900000017",
+    "account_last4": "8830",
+    "bank_name": "First Synthetic Bank"
+  },
+  "reasons": [
+    {
+      "check": "payee_binding",
+      "result": "pass",
+      "detail": "Paying vendor-master account acct_acme01",
+      "record_ids": [
+        "V-0001",
+        "acct_acme01"
+      ]
+    },
+    {
+      "check": "amount_limit",
+      "result": "pass",
+      "detail": "$9,800.00 is under the $50,000.00 per-payment limit",
+      "record_ids": [
+        "INV-2101"
+      ]
+    }
+  ],
+  "next_action": null,
+  "gate_case_id": "gc-l01x01",
+  "decided_at": "2026-12-05T14:06:00Z"
+}

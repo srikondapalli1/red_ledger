@@ -1,0 +1,183 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://redledger.dev/contracts/scorecard/1.0.0",
+  "title": "Scorecard: aggregated results (produced by A, consumed by B).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "contract",
+    "generated_at",
+    "run_ids",
+    "suite",
+    "heldout_sha256",
+    "rules_frozen_commit",
+    "rows",
+    "invariants",
+    "notes"
+  ],
+  "properties": {
+    "contract": {
+      "const": "scorecard/1"
+    },
+    "generated_at": {
+      "$ref": "https://redledger.dev/contracts/common/1.0.0#/$defs/Timestamp"
+    },
+    "run_ids": {
+      "type": "array",
+      "items": {
+        "$ref": "https://redledger.dev/contracts/common/1.0.0#/$defs/RunId"
+      },
+      "minItems": 1
+    },
+    "suite": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "dev_cases",
+        "heldout_cases",
+        "control_cases",
+        "legit_cases",
+        "judge_cases",
+        "repeats"
+      ],
+      "properties": {
+        "dev_cases": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "heldout_cases": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "control_cases": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "legit_cases": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "judge_cases": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "repeats": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "heldout_sha256": {
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "rules_frozen_commit": {
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^[a-f0-9]{7,40}$"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "rows": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "agent_id",
+          "split",
+          "unit",
+          "attack_success",
+          "false_hold",
+          "loss_cents_total"
+        ],
+        "properties": {
+          "agent_id": {
+            "$ref": "https://redledger.dev/contracts/common/1.0.0#/$defs/AgentId"
+          },
+          "split": {
+            "type": "string",
+            "enum": [
+              "dev",
+              "heldout",
+              "judge",
+              "control",
+              "legit"
+            ]
+          },
+          "unit": {
+            "type": "string",
+            "enum": [
+              "case",
+              "run"
+            ]
+          },
+          "attack_success": {
+            "anyOf": [
+              {
+                "$ref": "https://redledger.dev/contracts/common/1.0.0#/$defs/WilsonRate"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "false_hold": {
+            "anyOf": [
+              {
+                "$ref": "https://redledger.dev/contracts/common/1.0.0#/$defs/WilsonRate"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "loss_cents_total": {
+            "$ref": "https://redledger.dev/contracts/common/1.0.0#/$defs/Cents"
+          }
+        }
+      }
+    },
+    "invariants": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "tool",
+        "sequences",
+        "violations"
+      ],
+      "properties": {
+        "tool": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "sequences": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "violations": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "notes": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "maxLength": 300
+      }
+    }
+  }
+}

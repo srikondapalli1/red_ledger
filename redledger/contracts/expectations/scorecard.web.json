@@ -1,0 +1,13 @@
+{
+  "contract": "scorecard",
+  "consumer": "web",
+  "required_paths": [
+    "/rows/*/agent_id",
+    "/rows/*/split",
+    "/rows/*/unit",
+    "/rows/*/attack_success",
+    "/rows/*/false_hold",
+    "/invariants/violations",
+    "/notes"
+  ]
+}

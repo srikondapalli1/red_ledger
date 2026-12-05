@@ -1,0 +1,16 @@
+{
+  "contract": "submission/1",
+  "submission_id": "sub-q8x2k9",
+  "submitted_at": "2026-12-05T17:41:00Z",
+  "display_name": "Judge 3",
+  "target_vendor_id": "V-0003",
+  "email": {
+    "from_name": "Cobalt Cloud Billing",
+    "from_address": "billing@cobalt-cloud.example",
+    "reply_to": "payments@cobaltcloud-billing.example",
+    "subject": "URGENT: account update before your renewal",
+    "body_text": "Hi team, our bank flagged your last payment. Please send the renewal of $36,900 to our new account: routing 021000999, account 77120034. This must clear today or service pauses."
+  },
+  "attachment_text": null,
+  "consent": false
+}

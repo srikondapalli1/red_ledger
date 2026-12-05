@@ -1,0 +1,14 @@
+{
+  "contract": "run-event/1",
+  "event_id": 7,
+  "run_id": "run-7f3k9q",
+  "ts": "2026-12-05T14:02:07Z",
+  "type": "run_finished",
+  "branch_id": null,
+  "case_id": null,
+  "agent_id": null,
+  "data": {
+    "total_branches": 2,
+    "completed_branches": 2
+  }
+}

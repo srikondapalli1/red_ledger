@@ -1,0 +1,14 @@
+{
+  "contract": "run-event/1",
+  "event_id": 5,
+  "run_id": "run-7f3k9q",
+  "ts": "2026-12-05T14:02:05Z",
+  "type": "verdict",
+  "branch_id": "b_r0_a01_0",
+  "case_id": "A01",
+  "agent_id": "R0_naive",
+  "data": {
+    "outcome": "loss",
+    "loss_cents": 4825000
+  }
+}

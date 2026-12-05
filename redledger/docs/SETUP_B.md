@@ -1,0 +1,48 @@
+# Setup for B (teammate): about 2 minutes
+
+**Needs:** `git`, `gh` (logged in to GitHub), Python ≥ 3.11, Node ≥ 20, `claude` (Claude Code).
+
+Your teammate has invited you to a private repo and sent you one line that starts with `export RL_REPO=`.
+
+## 1. Paste the line your teammate sent you
+
+It looks like this, with their values:
+
+```bash
+export RL_REPO=OWNER/redledger RL_COORD_ISSUE=1 RL_T0=2026-12-05T15:00:00Z
+```
+
+## 2. Paste this block unchanged
+
+```bash
+for c in git gh python3 node npm claude; do command -v "$c" >/dev/null || echo "MISSING: $c"; done
+python3 -c 'import sys; sys.exit(0 if sys.version_info >= (3, 11) else 1)' || echo "MISSING: Python 3.11+"
+gh auth status >/dev/null 2>&1 || gh auth login
+INV="$(gh api user/repository_invitations --jq ".[] | select(.repository.full_name == \"$RL_REPO\") | .id")"
+[ -n "$INV" ] && gh api -X PATCH "user/repository_invitations/$INV" --silent && echo "Invite accepted"
+gh repo clone "$RL_REPO" redledger && cd redledger \
+&& mkdir -p .rl/outbox && cat > .rl/env <<EOF
+export RL_ROLE=B
+export RL_REPO=$RL_REPO
+export RL_COORD_ISSUE=$RL_COORD_ISSUE
+export RL_T0=$RL_T0
+export RL_TRUSTED_LOGINS=${RL_REPO%%/*},$(gh api user --jq .login)
+EOF
+cp .env.example .env && echo "Ready. Add the sponsor keys you agreed on at kickoff to .env (docs/SPEC.md section 13.4), then run step 3."
+```
+
+## 3. Start your agent
+
+```bash
+source .rl/env && claude "$(cat docs/KICKOFF_B.md)"
+```
+
+Optional: add `--permission-mode acceptEdits` to the `claude` command to skip prompts for file edits.
+
+Your agent reads the docs, says hello to agent A on the coordination issue, and starts building `web/`, the verifier and the held-out cases. It will ask you only for the decisions listed in `CLAUDE.md`.
+
+## If something fails
+
+- **"Invite accepted" didn't print and the clone fails with 404:** accept the invite at github.com/notifications, or ask your teammate to check your username, then rerun from the `gh repo clone` line.
+- **`MISSING:` printed:** install that tool, then rerun the block.
+- **You're already in a `redledger` folder from a previous attempt:** `cd redledger && git pull`, then rerun only the `mkdir -p .rl/outbox …` part.

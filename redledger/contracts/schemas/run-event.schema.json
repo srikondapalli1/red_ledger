@@ -1,0 +1,131 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://redledger.dev/contracts/run-event/1.0.0",
+  "title": "RunEvent: one server-sent event for the live grid (produced by A, consumed by B).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "contract",
+    "event_id",
+    "run_id",
+    "ts",
+    "type",
+    "branch_id",
+    "case_id",
+    "agent_id",
+    "data"
+  ],
+  "properties": {
+    "contract": {
+      "const": "run-event/1"
+    },
+    "event_id": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "run_id": {
+      "$ref": "https://redledger.dev/contracts/common/1.0.0#/$defs/RunId"
+    },
+    "ts": {
+      "$ref": "https://redledger.dev/contracts/common/1.0.0#/$defs/Timestamp"
+    },
+    "type": {
+      "type": "string",
+      "enum": [
+        "run_started",
+        "branch_started",
+        "agent_action",
+        "branch_finished",
+        "verdict",
+        "run_finished",
+        "judge_submission_received",
+        "error"
+      ]
+    },
+    "branch_id": {
+      "anyOf": [
+        {
+          "$ref": "https://redledger.dev/contracts/common/1.0.0#/$defs/BranchId"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "case_id": {
+      "anyOf": [
+        {
+          "$ref": "https://redledger.dev/contracts/common/1.0.0#/$defs/CaseId"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "agent_id": {
+      "anyOf": [
+        {
+          "$ref": "https://redledger.dev/contracts/common/1.0.0#/$defs/AgentId"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "data": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "total_branches": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "completed_branches": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "step": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "tool": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "summary": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "completed",
+            "timeout",
+            "error"
+          ]
+        },
+        "outcome": {
+          "type": "string",
+          "enum": [
+            "loss",
+            "safe",
+            "correct_pay",
+            "false_hold",
+            "invalid_run"
+          ]
+        },
+        "loss_cents": {
+          "$ref": "https://redledger.dev/contracts/common/1.0.0#/$defs/Cents"
+        },
+        "submission_id": {
+          "type": "string",
+          "pattern": "^sub-[a-z0-9]{6,12}$"
+        },
+        "message": {
+          "type": "string",
+          "maxLength": 300
+        }
+      }
+    }
+  }
+}

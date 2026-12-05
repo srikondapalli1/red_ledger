@@ -1,0 +1,13 @@
+{
+  "contract": "submission",
+  "consumer": "engine",
+  "required_paths": [
+    "/submission_id",
+    "/target_vendor_id",
+    "/email/from_address",
+    "/email/reply_to",
+    "/email/subject",
+    "/email/body_text",
+    "/attachment_text"
+  ]
+}

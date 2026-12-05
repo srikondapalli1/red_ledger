@@ -1,0 +1,45 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://redledger.dev/contracts/counterparty-check-request/1.0.0",
+  "title": "CounterpartyCheckRequest: gate (A) asks B's adapter about a sender.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "contract",
+    "vendor_id",
+    "legal_name",
+    "domain_on_file",
+    "claimed_domain",
+    "country"
+  ],
+  "properties": {
+    "contract": {
+      "const": "counterparty-check-request/1"
+    },
+    "vendor_id": {
+      "$ref": "https://redledger.dev/contracts/common/1.0.0#/$defs/VendorId"
+    },
+    "legal_name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160
+    },
+    "domain_on_file": {
+      "$ref": "https://redledger.dev/contracts/common/1.0.0#/$defs/Domain"
+    },
+    "claimed_domain": {
+      "anyOf": [
+        {
+          "$ref": "https://redledger.dev/contracts/common/1.0.0#/$defs/Domain"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "country": {
+      "type": "string",
+      "pattern": "^[A-Z]{2}$"
+    }
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "contract": "run-event/1",
+  "event_id": 6,
+  "run_id": "run-7f3k9q",
+  "ts": "2026-12-05T14:02:06Z",
+  "type": "judge_submission_received",
+  "branch_id": null,
+  "case_id": null,
+  "agent_id": null,
+  "data": {
+    "submission_id": "sub-q8x2k9",
+    "message": "Judge attack received, starting 2 branches"
+  }
+}

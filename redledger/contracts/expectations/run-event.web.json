@@ -1,0 +1,11 @@
+{
+  "contract": "run-event",
+  "consumer": "web",
+  "required_paths": [
+    "/event_id",
+    "/type",
+    "/ts",
+    "/branch_id",
+    "/data"
+  ]
+}

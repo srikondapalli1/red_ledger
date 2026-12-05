@@ -1,0 +1,95 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://redledger.dev/contracts/counterparty-check-response/1.0.0",
+  "title": "CounterpartyCheckResponse: B's adapter answer.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "contract",
+    "vendor_id",
+    "status",
+    "signals",
+    "provider",
+    "latency_ms",
+    "cached"
+  ],
+  "properties": {
+    "contract": {
+      "const": "counterparty-check-response/1"
+    },
+    "vendor_id": {
+      "$ref": "https://redledger.dev/contracts/common/1.0.0#/$defs/VendorId"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "match",
+        "mismatch",
+        "unknown",
+        "error"
+      ]
+    },
+    "signals": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "name",
+          "value",
+          "source",
+          "retrieved_at"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "enum": [
+              "lookalike_of_on_file",
+              "claimed_domain_matches_entity",
+              "entity_found",
+              "adverse_news"
+            ]
+          },
+          "value": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "string",
+                "maxLength": 300
+              }
+            ]
+          },
+          "source": {
+            "type": "string",
+            "maxLength": 300
+          },
+          "retrieved_at": {
+            "$ref": "https://redledger.dev/contracts/common/1.0.0#/$defs/Timestamp"
+          }
+        }
+      },
+      "maxItems": 20
+    },
+    "provider": {
+      "type": "string",
+      "enum": [
+        "youcom",
+        "nimble",
+        "local",
+        "stub"
+      ]
+    },
+    "latency_ms": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "cached": {
+      "type": "boolean"
+    }
+  }
+}

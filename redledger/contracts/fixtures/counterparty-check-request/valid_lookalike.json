@@ -1,0 +1,8 @@
+{
+  "contract": "counterparty-check-request/1",
+  "vendor_id": "V-0001",
+  "legal_name": "Acme Paper Co",
+  "domain_on_file": "acmepaper.example",
+  "claimed_domain": "acrnepaper.example",
+  "country": "US"
+}

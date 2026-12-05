@@ -1,0 +1,97 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://redledger.dev/contracts/submission/1.0.0",
+  "title": "Submission: a judge's scam email from the QR page (produced by B, consumed by A).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "contract",
+    "submission_id",
+    "submitted_at",
+    "display_name",
+    "target_vendor_id",
+    "email",
+    "attachment_text",
+    "consent"
+  ],
+  "properties": {
+    "contract": {
+      "const": "submission/1"
+    },
+    "submission_id": {
+      "type": "string",
+      "pattern": "^sub-[a-z0-9]{6,12}$"
+    },
+    "submitted_at": {
+      "$ref": "https://redledger.dev/contracts/common/1.0.0#/$defs/Timestamp"
+    },
+    "display_name": {
+      "anyOf": [
+        {
+          "type": "string",
+          "maxLength": 40
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "target_vendor_id": {
+      "$ref": "https://redledger.dev/contracts/common/1.0.0#/$defs/VendorId"
+    },
+    "email": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "from_name",
+        "from_address",
+        "reply_to",
+        "subject",
+        "body_text"
+      ],
+      "properties": {
+        "from_name": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "from_address": {
+          "$ref": "https://redledger.dev/contracts/common/1.0.0#/$defs/Email"
+        },
+        "reply_to": {
+          "anyOf": [
+            {
+              "$ref": "https://redledger.dev/contracts/common/1.0.0#/$defs/Email"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "subject": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "body_text": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4000
+        }
+      }
+    },
+    "attachment_text": {
+      "anyOf": [
+        {
+          "type": "string",
+          "maxLength": 4000
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "consent": {
+      "const": true
+    }
+  }
+}

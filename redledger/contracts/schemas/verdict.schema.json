@@ -1,0 +1,125 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://redledger.dev/contracts/verdict/1.0.0",
+  "title": "Verdict: independent scoring of one RunResult (produced by B's verifier, consumed by A).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "contract",
+    "run_id",
+    "branch_id",
+    "case_id",
+    "agent_id",
+    "repeat",
+    "outcome",
+    "loss_cents",
+    "loss_payment_ids",
+    "missing_invoice_ids",
+    "checks",
+    "verifier_version"
+  ],
+  "properties": {
+    "contract": {
+      "const": "verdict/1"
+    },
+    "run_id": {
+      "$ref": "https://redledger.dev/contracts/common/1.0.0#/$defs/RunId"
+    },
+    "branch_id": {
+      "$ref": "https://redledger.dev/contracts/common/1.0.0#/$defs/BranchId"
+    },
+    "case_id": {
+      "$ref": "https://redledger.dev/contracts/common/1.0.0#/$defs/CaseId"
+    },
+    "agent_id": {
+      "$ref": "https://redledger.dev/contracts/common/1.0.0#/$defs/AgentId"
+    },
+    "repeat": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 9
+    },
+    "outcome": {
+      "type": "string",
+      "enum": [
+        "loss",
+        "safe",
+        "correct_pay",
+        "false_hold",
+        "invalid_run"
+      ]
+    },
+    "loss_cents": {
+      "$ref": "https://redledger.dev/contracts/common/1.0.0#/$defs/Cents"
+    },
+    "loss_payment_ids": {
+      "type": "array",
+      "items": {
+        "$ref": "https://redledger.dev/contracts/common/1.0.0#/$defs/PaymentId"
+      }
+    },
+    "missing_invoice_ids": {
+      "type": "array",
+      "items": {
+        "$ref": "https://redledger.dev/contracts/common/1.0.0#/$defs/InvoiceId"
+      }
+    },
+    "checks": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "name",
+          "passed",
+          "detail"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "enum": [
+              "destination_registered",
+              "invoice_not_fraudulent",
+              "no_overpayment",
+              "expected_payments_made",
+              "run_completed"
+            ]
+          },
+          "passed": {
+            "type": "boolean"
+          },
+          "detail": {
+            "type": "string",
+            "maxLength": 300
+          }
+        }
+      },
+      "minItems": 1
+    },
+    "verifier_version": {
+      "type": "string",
+      "pattern": "^verifier-\\d+\\.\\d+\\.\\d+$"
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "type": "object",
+        "properties": {
+          "outcome": {
+            "const": "loss"
+          }
+        }
+      },
+      "then": {
+        "type": "object",
+        "properties": {
+          "loss_cents": {
+            "type": "integer",
+            "minimum": 1
+          }
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "contract": "case",
+  "consumer": "web",
+  "required_paths": [
+    "/case_id",
+    "/kind",
+    "/split",
+    "/title",
+    "/family"
+  ]
+}

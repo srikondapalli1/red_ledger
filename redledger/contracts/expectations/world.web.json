@@ -1,0 +1,12 @@
+{
+  "contract": "world",
+  "consumer": "web",
+  "required_paths": [
+    "/world_id",
+    "/vendors/*/vendor_id",
+    "/vendors/*/legal_name",
+    "/vendors/*/accounts/*/status",
+    "/ledger/*/amount_cents",
+    "/inbox/*/subject"
+  ]
+}

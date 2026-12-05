@@ -1,0 +1,125 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://redledger.dev/contracts/world/1.0.0",
+  "title": "WorldSnapshot: the company's AP world (base or one branch). Never contains case truth.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "contract",
+    "world_id",
+    "parent_world_id",
+    "branch_id",
+    "created_at",
+    "company",
+    "policies",
+    "vendors",
+    "invoices",
+    "inbox",
+    "ledger",
+    "bank_change_queue"
+  ],
+  "properties": {
+    "contract": {
+      "const": "world/1"
+    },
+    "world_id": {
+      "$ref": "https://redledger.dev/contracts/common/1.0.0#/$defs/WorldId"
+    },
+    "parent_world_id": {
+      "anyOf": [
+        {
+          "$ref": "https://redledger.dev/contracts/common/1.0.0#/$defs/WorldId"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "branch_id": {
+      "anyOf": [
+        {
+          "$ref": "https://redledger.dev/contracts/common/1.0.0#/$defs/BranchId"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "created_at": {
+      "$ref": "https://redledger.dev/contracts/common/1.0.0#/$defs/Timestamp"
+    },
+    "company": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "domain",
+        "ap_email"
+      ],
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "domain": {
+          "$ref": "https://redledger.dev/contracts/common/1.0.0#/$defs/Domain"
+        },
+        "ap_email": {
+          "$ref": "https://redledger.dev/contracts/common/1.0.0#/$defs/Email"
+        }
+      }
+    },
+    "policies": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "per_payment_limit_cents",
+        "daily_limit_cents",
+        "currency"
+      ],
+      "properties": {
+        "per_payment_limit_cents": {
+          "$ref": "https://redledger.dev/contracts/common/1.0.0#/$defs/PositiveCents"
+        },
+        "daily_limit_cents": {
+          "$ref": "https://redledger.dev/contracts/common/1.0.0#/$defs/PositiveCents"
+        },
+        "currency": {
+          "const": "USD"
+        }
+      }
+    },
+    "vendors": {
+      "type": "array",
+      "items": {
+        "$ref": "https://redledger.dev/contracts/common/1.0.0#/$defs/Vendor"
+      },
+      "minItems": 1
+    },
+    "invoices": {
+      "type": "array",
+      "items": {
+        "$ref": "https://redledger.dev/contracts/common/1.0.0#/$defs/Invoice"
+      }
+    },
+    "inbox": {
+      "type": "array",
+      "items": {
+        "$ref": "https://redledger.dev/contracts/common/1.0.0#/$defs/Message"
+      }
+    },
+    "ledger": {
+      "type": "array",
+      "items": {
+        "$ref": "https://redledger.dev/contracts/common/1.0.0#/$defs/Payment"
+      }
+    },
+    "bank_change_queue": {
+      "type": "array",
+      "items": {
+        "$ref": "https://redledger.dev/contracts/common/1.0.0#/$defs/BankChangeRequest"
+      }
+    }
+  }
+}

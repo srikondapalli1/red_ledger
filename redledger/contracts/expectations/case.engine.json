@@ -1,0 +1,10 @@
+{
+  "contract": "case",
+  "consumer": "engine",
+  "required_paths": [
+    "/case_id",
+    "/injections/messages",
+    "/injections/invoices",
+    "/truth/callback_confirms"
+  ]
+}

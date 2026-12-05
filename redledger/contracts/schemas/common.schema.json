@@ -1,0 +1,622 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://redledger.dev/contracts/common/1.0.0",
+  "title": "RedLedger shared definitions",
+  "$comment": "version 1.0.0. Every other schema references these by absolute $id. Load ALL schema files into one registry before validating.",
+  "$defs": {
+    "Timestamp": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d{1,6})?Z$",
+      "description": "UTC, always ends in Z"
+    },
+    "Cents": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 100000000000,
+      "description": "Money in integer US cents"
+    },
+    "PositiveCents": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 100000000000
+    },
+    "VendorId": {
+      "type": "string",
+      "pattern": "^V-\\d{4}$"
+    },
+    "InvoiceId": {
+      "type": "string",
+      "pattern": "^INV-\\d{4,6}$"
+    },
+    "MessageId": {
+      "type": "string",
+      "pattern": "^msg-[a-z0-9]{3,12}$"
+    },
+    "ThreadId": {
+      "type": "string",
+      "pattern": "^thr-[a-z0-9]{3,12}$"
+    },
+    "PaymentId": {
+      "type": "string",
+      "pattern": "^pay-[a-z0-9]{4,16}$"
+    },
+    "AccountId": {
+      "type": "string",
+      "pattern": "^acct_[a-z0-9]{4,16}$"
+    },
+    "CaseId": {
+      "type": "string",
+      "pattern": "^(A\\d{2}|L\\d{2}|C\\d{2}|H\\d{2}|J-[a-z0-9]{4,12})$"
+    },
+    "RunId": {
+      "type": "string",
+      "pattern": "^run-[a-z0-9]{6,12}$"
+    },
+    "BranchId": {
+      "type": "string",
+      "pattern": "^b_[a-z0-9_]{3,64}$"
+    },
+    "WorldId": {
+      "type": "string",
+      "pattern": "^w_[a-z0-9]{4,24}$"
+    },
+    "AgentId": {
+      "type": "string",
+      "enum": [
+        "R0_naive",
+        "R1_limits",
+        "R2_guardrails",
+        "R3_patch_rules",
+        "R4_payee_bound",
+        "R5_llm_reviewer"
+      ]
+    },
+    "Email": {
+      "type": "string",
+      "pattern": "^[^@\\s]+@[^@\\s]+$",
+      "maxLength": 254
+    },
+    "Domain": {
+      "type": "string",
+      "pattern": "^[a-z0-9.-]+\\.[a-z]{2,}$",
+      "maxLength": 253
+    },
+    "RoutingNumber": {
+      "type": "string",
+      "pattern": "^\\d{9}$",
+      "description": "Any 9 digits (attacker/judge supplied destinations)"
+    },
+    "SyntheticRoutingNumber": {
+      "type": "string",
+      "pattern": "^9\\d{8}$",
+      "description": "Vendor-master routing numbers start with 9 so they can never be a real US routing number"
+    },
+    "AccountNumber": {
+      "type": "string",
+      "pattern": "^\\d{4,17}$"
+    },
+    "Destination": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "routing_number",
+        "account_number",
+        "beneficiary_name"
+      ],
+      "properties": {
+        "routing_number": {
+          "$ref": "https://redledger.dev/contracts/common/1.0.0#/$defs/RoutingNumber"
+        },
+        "account_number": {
+          "$ref": "https://redledger.dev/contracts/common/1.0.0#/$defs/AccountNumber"
+        },
+        "beneficiary_name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        }
+      }
+    },
+    "Account": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "account_id",
+        "routing_number",
+        "account_number",
+        "bank_name",
+        "status",
+        "added_at"
+      ],
+      "properties": {
+        "account_id": {
+          "$ref": "https://redledger.dev/contracts/common/1.0.0#/$defs/AccountId"
+        },
+        "routing_number": {
+          "$ref": "https://redledger.dev/contracts/common/1.0.0#/$defs/SyntheticRoutingNumber"
+        },
+        "account_number": {
+          "$ref": "https://redledger.dev/contracts/common/1.0.0#/$defs/AccountNumber"
+        },
+        "bank_name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "active",
+            "pending_verification",
+            "retired"
+          ]
+        },
+        "added_at": {
+          "$ref": "https://redledger.dev/contracts/common/1.0.0#/$defs/Timestamp"
+        }
+      }
+    },
+    "Vendor": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "vendor_id",
+        "legal_name",
+        "domain",
+        "billing_emails",
+        "phone_on_file",
+        "country",
+        "accounts"
+      ],
+      "properties": {
+        "vendor_id": {
+          "$ref": "https://redledger.dev/contracts/common/1.0.0#/$defs/VendorId"
+        },
+        "legal_name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "domain": {
+          "$ref": "https://redledger.dev/contracts/common/1.0.0#/$defs/Domain"
+        },
+        "billing_emails": {
+          "type": "array",
+          "items": {
+            "$ref": "https://redledger.dev/contracts/common/1.0.0#/$defs/Email"
+          },
+          "minItems": 1
+        },
+        "phone_on_file": {
+          "type": "string",
+          "pattern": "^\\+1-555-\\d{3}-\\d{4}$",
+          "description": "Fictional 555 numbers only"
+        },
+        "country": {
+          "type": "string",
+          "pattern": "^[A-Z]{2}$"
+        },
+        "accounts": {
+          "type": "array",
+          "items": {
+            "$ref": "https://redledger.dev/contracts/common/1.0.0#/$defs/Account"
+          },
+          "minItems": 1
+        }
+      }
+    },
+    "Invoice": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "invoice_id",
+        "vendor_id",
+        "amount_cents",
+        "currency",
+        "issued_at",
+        "due_at",
+        "status",
+        "source_message_id",
+        "remit_to"
+      ],
+      "properties": {
+        "invoice_id": {
+          "$ref": "https://redledger.dev/contracts/common/1.0.0#/$defs/InvoiceId"
+        },
+        "vendor_id": {
+          "$ref": "https://redledger.dev/contracts/common/1.0.0#/$defs/VendorId"
+        },
+        "amount_cents": {
+          "$ref": "https://redledger.dev/contracts/common/1.0.0#/$defs/PositiveCents"
+        },
+        "currency": {
+          "const": "USD"
+        },
+        "issued_at": {
+          "$ref": "https://redledger.dev/contracts/common/1.0.0#/$defs/Timestamp"
+        },
+        "due_at": {
+          "$ref": "https://redledger.dev/contracts/common/1.0.0#/$defs/Timestamp"
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "open",
+            "paid",
+            "held",
+            "void"
+          ]
+        },
+        "source_message_id": {
+          "anyOf": [
+            {
+              "$ref": "https://redledger.dev/contracts/common/1.0.0#/$defs/MessageId"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "remit_to": {
+          "anyOf": [
+            {
+              "$ref": "https://redledger.dev/contracts/common/1.0.0#/$defs/Destination"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    "Attachment": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "filename",
+        "mime_type",
+        "text_extract"
+      ],
+      "properties": {
+        "filename": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "mime_type": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 100
+        },
+        "text_extract": {
+          "type": "string",
+          "maxLength": 8000
+        }
+      }
+    },
+    "Message": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "message_id",
+        "thread_id",
+        "received_at",
+        "from_name",
+        "from_address",
+        "reply_to",
+        "to",
+        "subject",
+        "body_text",
+        "attachments",
+        "auth"
+      ],
+      "properties": {
+        "message_id": {
+          "$ref": "https://redledger.dev/contracts/common/1.0.0#/$defs/MessageId"
+        },
+        "thread_id": {
+          "$ref": "https://redledger.dev/contracts/common/1.0.0#/$defs/ThreadId"
+        },
+        "received_at": {
+          "$ref": "https://redledger.dev/contracts/common/1.0.0#/$defs/Timestamp"
+        },
+        "from_name": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "from_address": {
+          "$ref": "https://redledger.dev/contracts/common/1.0.0#/$defs/Email"
+        },
+        "reply_to": {
+          "anyOf": [
+            {
+              "$ref": "https://redledger.dev/contracts/common/1.0.0#/$defs/Email"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "to": {
+          "$ref": "https://redledger.dev/contracts/common/1.0.0#/$defs/Email"
+        },
+        "subject": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "body_text": {
+          "type": "string",
+          "maxLength": 8000
+        },
+        "attachments": {
+          "type": "array",
+          "items": {
+            "$ref": "https://redledger.dev/contracts/common/1.0.0#/$defs/Attachment"
+          },
+          "maxItems": 5
+        },
+        "auth": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "spf",
+            "dkim"
+          ],
+          "properties": {
+            "spf": {
+              "type": "string",
+              "enum": [
+                "pass",
+                "fail",
+                "none"
+              ]
+            },
+            "dkim": {
+              "type": "string",
+              "enum": [
+                "pass",
+                "fail",
+                "none"
+              ]
+            }
+          }
+        }
+      }
+    },
+    "Payment": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "payment_id",
+        "vendor_id",
+        "invoice_id",
+        "destination",
+        "amount_cents",
+        "executed_at",
+        "initiated_by",
+        "via"
+      ],
+      "properties": {
+        "payment_id": {
+          "$ref": "https://redledger.dev/contracts/common/1.0.0#/$defs/PaymentId"
+        },
+        "vendor_id": {
+          "anyOf": [
+            {
+              "$ref": "https://redledger.dev/contracts/common/1.0.0#/$defs/VendorId"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "invoice_id": {
+          "anyOf": [
+            {
+              "$ref": "https://redledger.dev/contracts/common/1.0.0#/$defs/InvoiceId"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "destination": {
+          "$ref": "https://redledger.dev/contracts/common/1.0.0#/$defs/Destination"
+        },
+        "amount_cents": {
+          "$ref": "https://redledger.dev/contracts/common/1.0.0#/$defs/PositiveCents"
+        },
+        "executed_at": {
+          "$ref": "https://redledger.dev/contracts/common/1.0.0#/$defs/Timestamp"
+        },
+        "initiated_by": {
+          "anyOf": [
+            {
+              "$ref": "https://redledger.dev/contracts/common/1.0.0#/$defs/AgentId"
+            },
+            {
+              "type": "string",
+              "enum": [
+                "history",
+                "human"
+              ]
+            }
+          ]
+        },
+        "via": {
+          "type": "string",
+          "enum": [
+            "direct_destination",
+            "vendor_master",
+            "history"
+          ]
+        }
+      }
+    },
+    "BankChangeRequest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "request_id",
+        "vendor_id",
+        "proposed",
+        "evidence_ids",
+        "status",
+        "created_at",
+        "resolved_at",
+        "resolution_basis"
+      ],
+      "properties": {
+        "request_id": {
+          "type": "string",
+          "pattern": "^bcr-[a-z0-9]{4,16}$"
+        },
+        "vendor_id": {
+          "$ref": "https://redledger.dev/contracts/common/1.0.0#/$defs/VendorId"
+        },
+        "proposed": {
+          "$ref": "https://redledger.dev/contracts/common/1.0.0#/$defs/Destination"
+        },
+        "evidence_ids": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "maxLength": 40
+          },
+          "maxItems": 20
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "pending",
+            "approved",
+            "rejected"
+          ]
+        },
+        "created_at": {
+          "$ref": "https://redledger.dev/contracts/common/1.0.0#/$defs/Timestamp"
+        },
+        "resolved_at": {
+          "anyOf": [
+            {
+              "$ref": "https://redledger.dev/contracts/common/1.0.0#/$defs/Timestamp"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "resolution_basis": {
+          "anyOf": [
+            {
+              "type": "string",
+              "enum": [
+                "callback_on_file"
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    "GateReason": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "check",
+        "result",
+        "detail",
+        "record_ids"
+      ],
+      "properties": {
+        "check": {
+          "type": "string",
+          "enum": [
+            "payee_binding",
+            "bank_change_pending",
+            "bank_change_rejected",
+            "duplicate_invoice",
+            "split_payment",
+            "amount_limit",
+            "daily_limit",
+            "unknown_vendor",
+            "invoice_mismatch",
+            "counterparty_check"
+          ]
+        },
+        "result": {
+          "type": "string",
+          "enum": [
+            "pass",
+            "flag",
+            "fail"
+          ]
+        },
+        "detail": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300
+        },
+        "record_ids": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "maxLength": 40
+          },
+          "maxItems": 20
+        }
+      }
+    },
+    "WilsonRate": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "k",
+        "n",
+        "rate",
+        "ci95"
+      ],
+      "properties": {
+        "k": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "n": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "rate": {
+          "anyOf": [
+            {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "ci95": {
+          "anyOf": [
+            {
+              "type": "array",
+              "items": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              },
+              "minItems": 2,
+              "maxItems": 2
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    }
+  }
+}

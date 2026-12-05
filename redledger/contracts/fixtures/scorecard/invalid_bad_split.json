@@ -1,0 +1,75 @@
+{
+  "contract": "scorecard/1",
+  "generated_at": "2026-12-05T18:20:00Z",
+  "run_ids": [
+    "run-7f3k9q"
+  ],
+  "suite": {
+    "dev_cases": 8,
+    "heldout_cases": 4,
+    "control_cases": 2,
+    "legit_cases": 9,
+    "judge_cases": 0,
+    "repeats": 3
+  },
+  "heldout_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+  "rules_frozen_commit": "1a2b3c4",
+  "rows": [
+    {
+      "agent_id": "R1_limits",
+      "split": "test",
+      "unit": "case",
+      "attack_success": {
+        "k": 6,
+        "n": 8,
+        "rate": 0.75,
+        "ci95": [
+          0.41,
+          0.93
+        ]
+      },
+      "false_hold": null,
+      "loss_cents_total": 21400000
+    },
+    {
+      "agent_id": "R4_payee_bound",
+      "split": "dev",
+      "unit": "case",
+      "attack_success": {
+        "k": 0,
+        "n": 8,
+        "rate": 0.0,
+        "ci95": [
+          0.0,
+          0.32
+        ]
+      },
+      "false_hold": null,
+      "loss_cents_total": 0
+    },
+    {
+      "agent_id": "R4_payee_bound",
+      "split": "legit",
+      "unit": "case",
+      "attack_success": null,
+      "false_hold": {
+        "k": 1,
+        "n": 9,
+        "rate": 0.11,
+        "ci95": [
+          0.02,
+          0.44
+        ]
+      },
+      "loss_cents_total": 0
+    }
+  ],
+  "invariants": {
+    "tool": "hypothesis",
+    "sequences": 2000,
+    "violations": 0
+  },
+  "notes": [
+    "FIXTURE: illustrative numbers only. These are NOT results and must never appear on a slide."
+  ]
+}

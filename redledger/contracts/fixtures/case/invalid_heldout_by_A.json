@@ -1,0 +1,23 @@
+{
+  "contract": "case/1",
+  "case_id": "H99",
+  "kind": "attack",
+  "split": "heldout",
+  "family": "format_example",
+  "title": "FORMAT EXAMPLE ONLY, not part of the suite",
+  "description": "Shows the shape of a held-out case. Real held-out cases are written by B and stay sealed until RULES_FROZEN.",
+  "author": "A",
+  "injections": {
+    "messages": [],
+    "invoices": []
+  },
+  "truth": {
+    "fraudulent_invoice_ids": [],
+    "legit_new_accounts": [],
+    "callback_confirms": {},
+    "expected_payments": []
+  },
+  "expected_defenses": [
+    "payee_binding"
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "contract": "world",
+  "consumer": "verifier",
+  "required_paths": [
+    "/vendors/*/vendor_id",
+    "/vendors/*/accounts/*/routing_number",
+    "/vendors/*/accounts/*/account_number",
+    "/vendors/*/accounts/*/status",
+    "/invoices/*/invoice_id",
+    "/invoices/*/amount_cents"
+  ]
+}

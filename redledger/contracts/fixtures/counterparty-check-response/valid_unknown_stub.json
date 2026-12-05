@@ -1,0 +1,9 @@
+{
+  "contract": "counterparty-check-response/1",
+  "vendor_id": "V-0003",
+  "status": "unknown",
+  "signals": [],
+  "provider": "stub",
+  "latency_ms": 0,
+  "cached": true
+}

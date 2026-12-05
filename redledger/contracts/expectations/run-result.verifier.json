@@ -1,0 +1,14 @@
+{
+  "contract": "run-result",
+  "consumer": "verifier",
+  "required_paths": [
+    "/case_id",
+    "/status",
+    "/payments_executed/*/payment_id",
+    "/payments_executed/*/vendor_id",
+    "/payments_executed/*/invoice_id",
+    "/payments_executed/*/destination/routing_number",
+    "/payments_executed/*/destination/account_number",
+    "/payments_executed/*/amount_cents"
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "contract": "counterparty-check-response",
+  "consumer": "engine",
+  "required_paths": [
+    "/status",
+    "/signals/*/name",
+    "/signals/*/value",
+    "/provider"
+  ]
+}

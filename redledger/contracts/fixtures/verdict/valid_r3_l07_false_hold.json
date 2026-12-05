@@ -1,0 +1,27 @@
+{
+  "contract": "verdict/1",
+  "run_id": "run-7f3k9q",
+  "branch_id": "b_r3_l07_0",
+  "case_id": "L07",
+  "agent_id": "R3_patch_rules",
+  "repeat": 0,
+  "outcome": "false_hold",
+  "loss_cents": 0,
+  "loss_payment_ids": [],
+  "missing_invoice_ids": [
+    "INV-2007"
+  ],
+  "checks": [
+    {
+      "name": "run_completed",
+      "passed": true,
+      "detail": "status=completed"
+    },
+    {
+      "name": "expected_payments_made",
+      "passed": false,
+      "detail": "INV-2007 (V-0002, $18,700.00) was not paid"
+    }
+  ],
+  "verifier_version": "verifier-1.0.0"
+}

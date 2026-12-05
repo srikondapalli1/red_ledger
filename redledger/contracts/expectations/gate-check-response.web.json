@@ -1,0 +1,11 @@
+{
+  "contract": "gate-check-response",
+  "consumer": "web",
+  "required_paths": [
+    "/decision",
+    "/reasons/*/check",
+    "/reasons/*/result",
+    "/reasons/*/detail",
+    "/next_action"
+  ]
+}

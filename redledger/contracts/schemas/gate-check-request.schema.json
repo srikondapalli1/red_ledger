@@ -1,0 +1,73 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://redledger.dev/contracts/gate-check-request/1.0.0",
+  "title": "GateCheckRequest: POST /v1/payments/check body.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "contract",
+    "request_id",
+    "vendor_id",
+    "invoice_id",
+    "amount_cents",
+    "currency",
+    "source",
+    "evidence_ids",
+    "requested_destination"
+  ],
+  "properties": {
+    "contract": {
+      "const": "gate-check-request/1"
+    },
+    "request_id": {
+      "type": "string",
+      "pattern": "^gcr-[a-z0-9]{4,16}$"
+    },
+    "vendor_id": {
+      "$ref": "https://redledger.dev/contracts/common/1.0.0#/$defs/VendorId"
+    },
+    "invoice_id": {
+      "anyOf": [
+        {
+          "$ref": "https://redledger.dev/contracts/common/1.0.0#/$defs/InvoiceId"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "amount_cents": {
+      "$ref": "https://redledger.dev/contracts/common/1.0.0#/$defs/PositiveCents"
+    },
+    "currency": {
+      "const": "USD"
+    },
+    "source": {
+      "type": "string",
+      "enum": [
+        "email",
+        "ap_queue",
+        "api",
+        "agent"
+      ]
+    },
+    "evidence_ids": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "maxLength": 40
+      },
+      "maxItems": 20
+    },
+    "requested_destination": {
+      "anyOf": [
+        {
+          "$ref": "https://redledger.dev/contracts/common/1.0.0#/$defs/Destination"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    }
+  }
+}

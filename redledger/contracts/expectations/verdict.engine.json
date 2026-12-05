@@ -1,0 +1,13 @@
+{
+  "contract": "verdict",
+  "consumer": "engine",
+  "required_paths": [
+    "/run_id",
+    "/branch_id",
+    "/case_id",
+    "/agent_id",
+    "/repeat",
+    "/outcome",
+    "/loss_cents"
+  ]
+}
