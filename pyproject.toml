@@ -21,8 +21,11 @@ dependencies = [
 [project.optional-dependencies]
 mongo = ["pymongo>=4.8.0"]
 
+[project.scripts]
+redledger = "sdk.cli:main"
+
 [tool.setuptools.packages.find]
-include = ["engine*", "verifier*", "enrichment*", "sinks*"]
+include = ["engine*", "verifier*", "enrichment*", "sinks*", "sdk*", "attacker_memory*"]
 
 [tool.pytest.ini_options]
 pythonpath = ["."]
