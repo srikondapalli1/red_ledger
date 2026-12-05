@@ -15,12 +15,19 @@ const validate = ajv.compile(readSchema("submission"));
 const fields = new FormData();
 for (const [field, value] of Object.entries({
   vendor: "V-0001",
-  sender: "Synthetic vendor",
   address: "demo@vendor.example",
   subject: "Synthetic invoice",
   body: "Please review the simulated invoice.",
   consent: "on",
 })) fields.set(field, value);
+
+const minimum = JSON.parse(readFileSync(
+  new URL("../contracts/fixtures/submission/valid_presenter_minimal.json", import.meta.url), "utf8",
+));
+const actual = buildSubmission(fields);
+assert.deepEqual({
+  ...actual, submission_id: minimum.submission_id, submitted_at: minimum.submitted_at,
+}, minimum);
 
 for (const [replyTo, attachment] of [
   ["", ""],
