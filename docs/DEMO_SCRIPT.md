@@ -4,17 +4,16 @@ All scenarios use synthetic data (`.example` domains, `+1-555-` phone numbers, `
 
 ---
 
-## 60–90s Submission Video Script
+## 60–90s submission walkthrough
 
-| Time | Beat | Show | Say |
-| --- | --- | --- | --- |
-| 0:00 | **Landing** | Hero screen: *"Would your AI agent fall for a fake invoice?"* | "Would your AI agent fall for a fake invoice? Plug in your payment agent—we try to scam it, show what leaked, and prove the fix." |
-| 0:15 | **Connect** | Switch across the three connect modes: **Hosted (Coder)**, **SDK** (`redledger test --agent sample_founder_bot.py`), and **Prompt** mode. | "Connect your agent in seconds—run it in a hosted Coder sandbox, wrap it with the Python SDK, or paste a system prompt." |
-| 0:25 | **Benchmark & Adaptive Red Team** | Run the suite: standard dev cases, unseen cases, and adaptive scammer rounds backed by Cognee scammer memory. | "RedLedger hits your agent with standard invoice scams, unseen attacks, and an adaptive red team that remembers what worked and escalates." |
-| 0:40 | **Report** | Security report: **Lost to scammers**, **Scams caught**, **Real vendors paused by mistake**, worst-attempt replay, and **How we tested it** (`run-a919ce9f` 95-branch evaluation). | "You get a plain-English report: how much leaked, what was caught, whether real vendors were paused by mistake, a replay of the worst attack, and our audited 95-branch benchmark where `R4_payee_bound` paused 0 of 9 real invoices versus 3 of 9 for R0–R2 and 4 of 9 for R3." |
-| 0:55 | **Fix & Re-benchmark** | One-line diff (`pay(account)` -> `pay_vendor(vendor_id, invoice_id)`), re-run on the exact same cases, and show the before/after scorecard. | "One-line fix: bind payouts to **saved vendors** instead of free-form accounts. Re-running the exact same suite drops losses from 2 of 2 dev and 1 of 1 control cases ($552,750 total loss) down to $0, and adaptive red-team attacks from 2 of 2 to 0 of 2." |
+Use **See a recorded example** on the public site. This path replays the two saved SDK runs.
 
----
+| Time | Show | Say |
+| --- | --- | --- |
+| 0:00 | Landing and **See a recorded example** | “Before you let your agent pay invoices, find out where it sends the money.” |
+| 0:14 | **Open benchmark report**, then replay the largest loss | “In this recorded sandbox run, the agent sent three scam payments, for $552,750 in simulated losses. The largest was $480,000.” |
+| 0:34 | **See the permission change** | “Change one permission. The payment tool gets the account from saved vendors. A bank change still needs confirmation through the contact on file.” |
+| 0:52 | **View recorded re-benchmark** | “On the same five cases, the updated agent lost zero dollars and still paid the legitimate invoice. It paused the legitimate bank change by mistake. That is the next behavior to fix.” |
 
 ## 3-Minute Live Stage Demo & Fallbacks
 
