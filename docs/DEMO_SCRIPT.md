@@ -10,10 +10,14 @@ Open the Juice-designed payment sandbox on the [public reference](https://red-le
 
 | Time | Show | Say |
 | --- | --- | --- |
-| 0:00 | Agent → **Open recorded benchmark** | “Before your agent pays real invoices, see where it sends the money. We test it with synthetic invoices and simulated payments.” |
+| 0:00 | **Where your agent connects**, then **Open recorded benchmark** | “This is where your Python agent enters: you pass its file to the SDK, which provides a synthetic inbox and simulated payment tools. In this walkthrough I’m opening a recorded sample.” |
 | 0:15 | Replay the scam payment | “In the recorded SDK benchmark, the unrestricted agent sent $48,250 to the wrong account. The replay shows how the agent chose the destination.” |
 | 0:35 | **Restrict payment permission** | “With this permission, the payment tool looks up the saved account. A bank change still needs confirmation through the contact on file.” |
 | 0:52 | **Compare matched results** | “The recorded rerun held the scam and paid the routine invoice. It also paused the legitimate bank change. That hold is the remaining tradeoff in this recording.” |
+
+After the results, open **Integrations**. Point to Coder for the hosted SDK, Gemini for the audited prompt runs, Nimble for optional counterparty lookup, and Archil and MongoDB for stored runs and audit events. These integrations were exercised in separate runs or checks.
+
+The separate audited [Gemini prompt-mode pair](../demo-cache/gemini_prompt/) held the two scam cases in both runs. The saved-vendor gate preserved the routine payment and fixed the legitimate bank-change pause in that pair. The payment fix changes the payment tool and gate. The adaptive loop belongs to the red team; the bundled adaptive example used templates and local memory.
 
 The integrated local version can run the same three cases against the reference agents. Narrate the outcome and model mode that are actually displayed. The Hosted Coder SDK pair covers 19 cases and has its own evidence under [demo-cache/coder](../demo-cache/coder/).
 

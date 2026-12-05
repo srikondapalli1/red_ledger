@@ -1,3 +1,4 @@
+import { SponsorArchitecture } from "./DemoArchitecture";
 import { useRef, useState } from "react";
 import beforeBundle from "../demo-cache/external/before.json";
 import afterBundle from "../demo-cache/external/after.json";
@@ -138,7 +139,7 @@ export function JuiceWalkthrough({ connected, onShowTools }: { connected: boolea
             <span className="step-num" aria-hidden="true">{index + 1}</span>{label}
           </button>)}
         </nav>
-        <button className="btn-ghost" type="button" onClick={() => notes.current?.showModal()}>Demo notes</button>
+        <div className="stage-actions"><a className="btn-ghost" href="#integration-map">Integrations</a><button className="btn-ghost" type="button" onClick={() => notes.current?.showModal()}>Demo notes</button></div>
       </div>
     </header>
 
@@ -271,6 +272,7 @@ export function JuiceWalkthrough({ connected, onShowTools }: { connected: boolea
       </section>
 
       <div className="utility-links"><button className="btn-ghost" type="button" onClick={onShowTools}>Reference cases and engine tools</button></div>
+      <SponsorArchitecture />
     </main>
 
     <dialog className="modal" ref={notes} aria-labelledby="juice-demo-notes">
