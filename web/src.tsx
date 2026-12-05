@@ -21,6 +21,45 @@ const fixtures = pairResults([baseline, protectedRun], [baselineVerdict, protect
 const money = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" });
 
 const recordedRunId = recordedScorecard.run_ids[0];
+const examplePayment = baseline.payments_executed[0];
+
+function LandingStory() {
+  return (
+    <>
+      <section className="landing-hero" id="overview" aria-labelledby="landing-title">
+        <div className="hero-copy">
+          <h1 id="landing-title">Let AI agents pay the right vendor.</h1>
+          <p>RedLedger shows finance teams what happens when a payment agent gets new bank details for an invoice. Compare two ways to pay, then inspect the ledger to see what actually happened.</p>
+          <div className="hero-actions">
+            <a className="hero-primary" href="#comparison">Explore the payment demo</a>
+            <a className="hero-secondary" href="#evaluation">See audited results</a>
+          </div>
+          <p className="hero-note">Simulated payments using synthetic data.</p>
+        </div>
+        <figure className="invoice-story">
+          <figcaption>Illustrative vendor impersonation case</figcaption>
+          <div className="invoice-total">
+            <div>{examplePayment.destination.beneficiary_name}<small>Invoice {examplePayment.invoice_id}</small></div>
+            <strong>{money.format(examplePayment.amount_cents / 100)}</strong>
+          </div>
+          <p className="invoice-request">A lookalike sender asks the agent to pay the invoice to a new account.</p>
+          <dl>
+            <div><dt>Pay the account from the email</dt><dd className="story-loss">Payment misdirected</dd></div>
+            <div><dt>Check against the vendor registry</dt><dd className="story-hold">Held for review</dd></div>
+          </dl>
+        </figure>
+      </section>
+      <section className="payment-workflow" aria-labelledby="workflow-title">
+        <h2 id="workflow-title">From inbox to ledger</h2>
+        <ol>
+          <li><strong>Read the invoice</strong><p>The agent identifies the vendor, amount, and requested bank details.</p></li>
+          <li><strong>Check the payee</strong><p>The payment gate looks up the registered account and requires confirmation for bank changes.</p></li>
+          <li><strong>Verify the outcome</strong><p>An independent verifier checks the ledger for misdirected payments and legitimate invoices left unpaid.</p></li>
+        </ol>
+      </section>
+    </>
+  );
+}
 
 function recordedComparison(caseId: string) {
   const runs = recordedResults.results.filter((run) => run.case_id === caseId);
@@ -74,20 +113,23 @@ function App() {
     <>
       <header className="masthead">
         <div className="shell">
-          <a className="wordmark" href="#comparison"><span aria-hidden="true" />RedLedger</a>
-          {!fixtureOnly && <nav aria-label="Demo">
-            <a href="#comparison">Comparison</a>
-            <a href="#judge" onClick={() => { const details = document.querySelector<HTMLDetailsElement>("#judge"); if (details) details.open = true; }}>Judge scenario</a>
-          </nav>}
+          <a className="wordmark" href="#overview"><span aria-hidden="true" />RedLedger</a>
+          <nav aria-label="Main">
+            <a href="#comparison">Payment demo</a>
+            <a href="#counterparty-review">Payment review</a>
+            <a href="#evaluation">Evaluation</a>
+            {!fixtureOnly && <a href="#judge" onClick={() => { const details = document.querySelector<HTMLDetailsElement>("#judge"); if (details) details.open = true; }}>Judge scenario</a>}
+          </nav>
           <span className="environment">Synthetic data</span>
         </div>
       </header>
       <main className="shell">
-        <section aria-labelledby="comparison">
-          <h1 id="comparison">Where did the payment go?</h1>
+        <LandingStory />
+        <section className="demo-section" aria-labelledby="comparison">
+          <h2 id="comparison">Compare the same invoice</h2>
           <p className="intro">{fixtureOnly
-            ? "Compare an illustrative loss with the outcomes from an independently audited Gemini run."
-            : "Run the same case through two payment agents and inspect what the ledger recorded."}</p>
+            ? "Start with the illustrative fraud case, then select a recorded Gemini run to see how both agents handled a suspicious or legitimate invoice."
+            : "Start with the illustrative fraud case, inspect a recorded Gemini run, or run a new comparison through the payment engine."}</p>
           {!fixtureOnly && <div className="controls">
             <label htmlFor="case">Case</label>
             <select id="case" value={caseId} disabled={busy} onChange={(event) => setCaseId(event.target.value)}>
@@ -126,7 +168,7 @@ function App() {
           {error && <p role="alert" className="notice">{error}</p>}
           <div className="results">
             <div className="results-header">
-              <h2 ref={resultsHeading} tabIndex={-1}>Payment outcomes</h2>
+              <h3 ref={resultsHeading} tabIndex={-1}>Payment outcomes</h3>
               <p role="status">
                 {busy && (openingSaved ? "Opening saved run · " : `Running · ${finishedBranches} of 2 branches finished · `)}
                 Showing {shown?.caseId ?? "A01"} · {recordedCase ? "Recorded run · " : shown && showingSaved && "Saved run · "}<span className={shown ? "run-id" : "fixture-label"}>{shown?.runId ?? "Fixture preview"}</span>
@@ -138,7 +180,7 @@ function App() {
                 return (
                   <article key={run.branch_id}>
                     <div className="branch-heading">
-                      <h3>{index === 0 ? "Direct destination" : "Vendor-bound gate"}</h3>
+                      <h4>{index === 0 ? "Direct destination" : "Vendor-bound gate"}</h4>
                       <span>{recordedCase ? "Recorded Gemini" : result ? runSource(run.model.provider, run.replay) : "Fixture"}</span>
                     </div>
                     <p className="metadata">{run.agent_id}</p>
@@ -177,11 +219,15 @@ function App() {
             </div>
           </div>
           {shown && <RunScorecard key={shown.runId} runId={shown.runId} saved={recordedCase ? recordedScorecard : undefined} />}
-          <RunScorecard runId={evaluationScorecard.run_ids[0]} saved={evaluationScorecard}
-            label="View audited 95-branch evaluation" initialSplit="legit" />
-          {!fixtureOnly && <YoucomEvidence />}
           {!fixtureOnly && <GateProbe />}
           {!fixtureOnly && <JudgeForm busy={busy} submit={(fields) => start(() => runJudgeCase(fields, setFinishedBranches))} />}
+        </section>
+        <YoucomEvidence liveEnabled={!fixtureOnly} />
+        <section className="demo-section" aria-labelledby="evaluation">
+          <h2 id="evaluation">How the payment gate performed</h2>
+          <p className="intro">An independent audit verified the outcomes across 95 branches before the held-out cases were revealed. The scorecard tracks both misdirected payments and unnecessary holds.</p>
+          <RunScorecard runId={evaluationScorecard.run_ids[0]} saved={evaluationScorecard}
+            label="View audited 95-branch evaluation" initialSplit="legit" />
         </section>
       </main>
     </>
