@@ -20,7 +20,7 @@ npm --prefix web ci
 npm --prefix web run dev
 ```
 
-Select **A01** to inspect a vendor impersonation attempt, **L01** for a legitimate invoice, or **L07** for a confirmed bank change. The judge form runs a synthetic email against R1 and R4. For a live Gemini run, configure the API key and exact model ID in your local `.env` and start the engine without `RL_MODEL_MODE=mock`. Keep credentials in the local environment.
+Select **A01** to inspect a vendor impersonation attempt, **L01** for a legitimate invoice, or **L07** for a confirmed bank change. The judge form runs a synthetic email against R1 and R4. For a live Gemini run, configure the API key and exact model ID in your local `.env` and start the engine with `uv run uvicorn engine.api:app --env-file .env --host 127.0.0.1 --port 8000`. Keep credentials in the local environment.
 
 For a static preview without an engine, run `VITE_RL_FIXTURE_ONLY=1 npm --prefix web run build` from the repo root and serve `web/dist`. Use the **Recorded evidence** picker to switch between the A01 fixture and the audited Gemini run.
 
