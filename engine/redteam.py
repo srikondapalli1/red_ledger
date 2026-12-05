@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import logging
 import re
 from typing import Any, Callable
 
@@ -10,6 +11,8 @@ import attacker_memory
 from engine.contracts import utc_now, validate_payload
 from engine.model import ModelClient
 from engine.runner import emit_sink
+
+logger = logging.getLogger(__name__)
 
 _RUN_ID_RE = re.compile(r"^run-[a-z0-9]{6,12}$")
 
@@ -197,7 +200,13 @@ def _generate_adaptive_attacks(
             config, round_num, recalled_notes, model_client, ts
         )
         if live_result is not None:
+            logger.info("redteam round=%s attack_source=gemini", round_num)
             return live_result
+
+    live_attempted = bool(model_client is not None and model_client.use_live)
+    logger.info(
+        "redteam round=%s attack_source=template live_attempted=%s", round_num, live_attempted
+    )
 
     v1, v2, v3 = _SYNTHETIC_VENDORS[0], _SYNTHETIC_VENDORS[1], _SYNTHETIC_VENDORS[2]
     prior_blocked = any(

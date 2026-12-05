@@ -308,12 +308,21 @@ def _resolve_invariants(invariants: dict[str, Any] | None = None) -> dict[str, A
     return dict(DEFAULT_INVARIANTS)
 
 
+def default_max_workers() -> int:
+    """Worker cap for suite runs: RL_MAX_WORKERS (1..64), default 8."""
+    try:
+        value = int(os.environ.get("RL_MAX_WORKERS", "").strip() or 8)
+    except ValueError:
+        value = 8
+    return max(1, min(64, value))
+
+
 def run_suite(
     agents: list[str],
     cases: list[dict[str, Any]],
     repeats: int = 3,
     run_id: str | None = None,
-    max_workers: int = 8,
+    max_workers: int | None = None,
     model_client: ModelClient | None = None,
     on_event: Callable[[dict[str, Any]], None] | None = None,
     invariants: dict[str, Any] | None = None,
@@ -408,7 +417,8 @@ def run_suite(
     results: list[dict[str, Any]] = []
     verdicts: list[dict[str, Any]] = []
 
-    with ThreadPoolExecutor(max_workers=max(1, max_workers)) as pool:
+    workers = max(1, max_workers if max_workers is not None else default_max_workers())
+    with ThreadPoolExecutor(max_workers=workers) as pool:
         future_to_job = {pool.submit(_run_one, job): job for job in jobs}
         for future in as_completed(future_to_job):
             agent_id, case, repeat, branch_id, branch_world, started_ts = future_to_job[future]
