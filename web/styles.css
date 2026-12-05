@@ -96,3 +96,6 @@ summary:hover { color: var(--forest); }
 
 .recorded-controls { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .75rem; margin-top: 1rem; }
 .recorded-controls label { font-weight: 650; font-size: .9rem; }
+
+.saved-run { margin-top: .8rem; }
+.saved-run input { width: 12rem; max-width: 100%; }

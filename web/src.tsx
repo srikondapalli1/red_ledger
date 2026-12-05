@@ -7,7 +7,7 @@ import protectedVerdict from "../contracts/fixtures/verdict/valid_r4_a01_safe.js
 import recordedResults from "../verifier/evidence/run-471fc32f/results.json";
 import recordedVerdicts from "../verifier/evidence/run-471fc32f/verdicts.json";
 import recordedScorecard from "../verifier/evidence/run-471fc32f/scorecard.json";
-import { pairResults, runComparison, runJudgeCase, summarize } from "./comparison";
+import { openSavedComparison, pairResults, runComparison, runJudgeCase, summarize } from "./comparison";
 import { demoCases, useCaseDescription } from "./DemoCases";
 import { RunScorecard } from "./RunScorecard";
 import { JudgeForm } from "./JudgeForm";
@@ -39,6 +39,8 @@ function App() {
   const [caseId, setCaseId] = useState("A01");
   const caseDescription = useCaseDescription(caseId, !fixtureOnly);
   const [busy, setBusy] = useState(false);
+  const [openingSaved, setOpeningSaved] = useState(false);
+  const [showingSaved, setShowingSaved] = useState(false);
   const [finishedBranches, setFinishedBranches] = useState(0);
   const [error, setError] = useState("");
   const resultsHeading = useRef<HTMLHeadingElement>(null);
@@ -47,12 +49,14 @@ function App() {
     if (result?.caseId.startsWith("J-")) resultsHeading.current?.focus();
   }, [result]);
 
-  async function start(run: () => ReturnType<typeof runComparison>) {
+  async function start(run: () => ReturnType<typeof runComparison>, saved = false) {
     setBusy(true);
+    setOpeningSaved(saved);
     setFinishedBranches(0);
     setError("");
     try {
       setResult(await run());
+      setShowingSaved(saved);
       setRecordedCase("");
     } catch (failure) {
       setError(failure instanceof TypeError
@@ -86,7 +90,7 @@ function App() {
             <select id="case" value={caseId} disabled={busy} onChange={(event) => setCaseId(event.target.value)}>
               {demoCases.map(({ id, label }) => <option key={id} value={id}>{id} · {label}</option>)}
             </select>
-            <button type="button" disabled={busy} onClick={() => start(() => runComparison(caseId, setFinishedBranches))}>{busy ? "Running comparison…" : "Run comparison"}</button>
+            <button type="button" disabled={busy} onClick={() => start(() => runComparison(caseId, setFinishedBranches))}>{busy && !openingSaved ? "Running comparison…" : "Run comparison"}</button>
 
           </div>}
           {caseDescription && <p className="case-description">{caseDescription}</p>}
@@ -103,13 +107,26 @@ function App() {
             </select>
             {result && <button type="button" className="secondary" disabled={busy} onClick={() => { setResult(undefined); setCaseId("A01"); setError(""); }}>Show fixture preview</button>}
           </div>
+          {!fixtureOnly && <details className="saved-run">
+            <summary>Open a saved run</summary>
+            <form className="controls" onSubmit={(event) => {
+              event.preventDefault();
+              const runId = String(new FormData(event.currentTarget).get("runId") ?? "").trim();
+              start(() => openSavedComparison(runId, caseId), true);
+            }}>
+              <label htmlFor="saved-run-id">Run ID</label>
+              <input id="saved-run-id" name="runId" placeholder="run-123abc" autoCapitalize="none" spellCheck={false} required maxLength={16} disabled={busy} />
+              <button type="submit" disabled={busy}>{busy && openingSaved ? "Opening…" : "Open run"}</button>
+            </form>
+            <p className="case-description">Loads the selected case from the connected engine without starting a new run.</p>
+          </details>}
           {error && <p role="alert" className="notice">{error}</p>}
           <div className="results">
             <div className="results-header">
               <h2 ref={resultsHeading} tabIndex={-1}>Payment outcomes</h2>
               <p role="status">
-                {busy && `Running · ${finishedBranches} of 2 branches finished · `}
-                Showing {shown?.caseId ?? "A01"} · {recordedCase && "Recorded run · "}<span className={shown ? "run-id" : "fixture-label"}>{shown?.runId ?? "Fixture preview"}</span>
+                {busy && (openingSaved ? "Opening saved run · " : `Running · ${finishedBranches} of 2 branches finished · `)}
+                Showing {shown?.caseId ?? "A01"} · {recordedCase ? "Recorded run · " : shown && showingSaved && "Saved run · "}<span className={shown ? "run-id" : "fixture-label"}>{shown?.runId ?? "Fixture preview"}</span>
               </p>
             </div>
             <div className="comparison">

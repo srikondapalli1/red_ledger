@@ -2,6 +2,9 @@ import { initialProgress, trackRunEvent } from "./run-progress.js";
 import { buildSubmission } from "./submission.js";
 
 export type Run = {
+  run_id: string;
+  case_id: string;
+  repeat: number;
   branch_id: string;
   agent_id: string;
   model: { provider: string };
@@ -45,6 +48,24 @@ export function pairResults(runs: Run[], verdicts: Verdict[], agentIds = agents)
     if (!run || !verdict) throw new Error(`Missing result or verifier verdict for ${agent}.`);
     return { run, verdict };
   });
+}
+
+export async function openSavedComparison(runId: string, caseId: string) {
+  if (!/^run-[a-z0-9]{6,12}$/.test(runId)) throw new Error("Enter a run ID such as run-123abc.");
+  const base = `/api/runs/${runId}`;
+  const [results, verdicts] = await Promise.all(
+    ["results", "verdicts"].map((resource) => fetch(`${base}/${resource}`, { signal: AbortSignal.timeout(5000) })),
+  );
+  if (results.status === 404 || verdicts.status === 404) {
+    throw new Error("This run isn't available from the connected engine. Check the ID and evidence handoff.");
+  }
+  if (!results.ok || !verdicts.ok) throw new Error("The engine could not load the saved evidence.");
+  const runs: Run[] = await results.json();
+  const verified: Verdict[] = await verdicts.json();
+  const selected = runs.filter((run) => run.run_id === runId && run.case_id === caseId && run.repeat === 0);
+  if (selected.length === 0) throw new Error(`Run ${runId} contains no results for ${caseId}.`);
+  const agentIds = selected.some((run) => run.agent_id === agents[0]) ? agents : judgeAgents;
+  return { runId, caseId, comparison: pairResults(selected, verified, agentIds) };
 }
 
 export async function runComparison(caseId: string, onProgress?: (finished: number) => void) {
