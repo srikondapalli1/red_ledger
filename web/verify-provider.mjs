@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import Ajv2020 from "ajv/dist/2020.js";
 import addFormats from "ajv-formats";
+import { buildGateProbe, probes } from "./gate-probe.js";
 import { buildSubmission } from "./submission.js";
 
 const ajv = new Ajv2020({ strict: true });
@@ -45,3 +46,10 @@ for (const [replyTo, attachment] of [
 fields.delete("consent");
 assert.equal(validate(buildSubmission(fields)), false);
 console.log("Judge submission contract verified on three inputs and missing consent.");
+
+const validateProbe = ajv.compile(readSchema("gate-check-request"));
+for (const { id } of probes) {
+  const request = buildGateProbe(id);
+  assert.equal(validateProbe(request), true, JSON.stringify(validateProbe.errors));
+}
+console.log("Gate probe contract verified on all three synthetic requests.");

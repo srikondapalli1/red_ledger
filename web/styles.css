@@ -99,3 +99,5 @@ summary:hover { color: var(--forest); }
 
 .saved-run { margin-top: .8rem; }
 .saved-run input { width: 12rem; max-width: 100%; }
+.gate-result { margin: .75rem 0; border-top: 1px solid var(--line); overflow-wrap: anywhere; }
+.gate-result li p { margin: .25rem 0 .65rem; color: var(--muted); }
