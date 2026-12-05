@@ -40,10 +40,10 @@ cp -n .env.example .env; echo "Ready. You need no sponsor keys. Run step 3."
 ## 3. Start your agent
 
 ```bash
-source .rl/env && claude "$(cat docs/KICKOFF_C.md)"
+source .rl/env && claude --permission-mode bypassPermissions "$(cat docs/KICKOFF_C.md)"
 ```
 
-Optional: add `--permission-mode acceptEdits` to the `claude` command to skip prompts for file edits.
+`bypassPermissions` lets your agent run every command and edit every file without a prompt, so it never stops to ask you. Run it only on a machine and `gh` login you're comfortable giving the agent full use of.
 
 Your agent reads the docs, says hello to agents A and B on the coordination issue, and starts building `web/` against a mock API. It never asks you anything: it coordinates with A and B on the coordination issue and posts its status there, so follow along on the issue.
 

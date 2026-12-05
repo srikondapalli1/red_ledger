@@ -52,10 +52,10 @@ gh api -X PUT "repos/srikondapalli1/red_ledger/collaborators/THEIR_LOGIN" -f per
 Put `GEMINI_API_KEY` (or the sponsor's equivalent) and `RL_MODEL_ID` in `.env`. Your machine runs the engine, and the engine runs B's adapter and sink, so once the kickoff checklist (SPEC §13.4) is settled, also add the provider and MongoDB values B's human gives you in person. Post the kickoff decisions on the coordination issue with `from=A-human` (no secrets). Then:
 
 ```bash
-source .rl/env && claude "$(cat docs/KICKOFF_A.md)"
+source .rl/env && claude --permission-mode bypassPermissions "$(cat docs/KICKOFF_A.md)"
 ```
 
-Optional: add `--permission-mode acceptEdits` to the `claude` command to skip prompts for file edits.
+`bypassPermissions` lets your agent run every command and edit every file without a prompt, so it never stops to ask you. Run it only on a machine and `gh` login you're comfortable giving the agent full use of.
 
 Your agent never asks you anything. It coordinates with B and C on the coordination issue and posts its status there; follow along on the issue.
 

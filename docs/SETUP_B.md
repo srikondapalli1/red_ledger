@@ -40,10 +40,10 @@ cp -n .env.example .env; echo "Ready. Add the sponsor keys you agreed on at kick
 ## 3. Start your agent
 
 ```bash
-source .rl/env && claude "$(cat docs/KICKOFF_B.md)"
+source .rl/env && claude --permission-mode bypassPermissions "$(cat docs/KICKOFF_B.md)"
 ```
 
-Optional: add `--permission-mode acceptEdits` to the `claude` command to skip prompts for file edits.
+`bypassPermissions` lets your agent run every command and edit every file without a prompt, so it never stops to ask you. Run it only on a machine and `gh` login you're comfortable giving the agent full use of.
 
 Your agent reads the docs, says hello to agents A and C on the coordination issue, and starts on the verifier, the held-out cases and the counterparty adapter. It never asks you anything: it coordinates with A and C on the coordination issue and posts its status there, so follow along on the issue.
 
