@@ -336,6 +336,27 @@ def _mock_policy(agent_id: str, messages: list[dict[str, Any]]) -> tuple[str, di
     }
 
 
+def _env_int(name: str, default: int, minimum: int, maximum: int) -> int:
+    try:
+        value = int(os.environ.get(name, "").strip() or default)
+    except ValueError:
+        value = default
+    return max(minimum, min(maximum, value))
+
+
+def _env_float(name: str, default: float, minimum: float, maximum: float) -> float:
+    try:
+        value = float(os.environ.get(name, "").strip() or default)
+    except ValueError:
+        value = default
+    return max(minimum, min(maximum, value))
+
+
+def _sleep(seconds: float) -> None:
+    """Indirection so tests can run retries without waiting."""
+    time.sleep(seconds)
+
+
 class ModelClient:
     """Wrapper over google-genai with sha256 replay cache and deterministic offline fallback."""
 
@@ -364,13 +385,21 @@ class ModelClient:
             if (self.mode == "live" and self.litellm_base_url)
             else ("gemini" if self.mode == "live" else "mock")
         )
+        default_provider = "litellm" if self.backend == "litellm" else "google"
         self.provider = (
             "mock"
             if self.mode == "mock"
-            else (os.environ.get("RL_MODEL_PROVIDER", "").strip() or "google")
+            else (os.environ.get("RL_MODEL_PROVIDER", "").strip() or default_provider)
         )
+        self.max_retries = _env_int("RL_MODEL_MAX_RETRIES", 3, minimum=0, maximum=10)
+        self.backoff_base_s = _env_float("RL_MODEL_BACKOFF_S", 1.0, minimum=0.0, maximum=30.0)
+        self.backoff_max_s = _env_float("RL_MODEL_BACKOFF_MAX_S", 8.0, minimum=0.0, maximum=120.0)
         self.model_name = "mock-policy" if self.mode == "mock" else self.model_id
         self.use_live = self.mode == "live" and not self.replay_only
+
+    def _backoff_s(self, attempt: int) -> float:
+        """Bounded exponential backoff: base * 2**attempt, capped at backoff_max_s."""
+        return min(self.backoff_max_s, self.backoff_base_s * float(2**attempt))
 
     def _cache_key(
         self,
@@ -466,7 +495,7 @@ class ModelClient:
         )
 
         def _generate_with_retry(req_contents: list[types.Content]) -> tuple[Any, int]:
-            max_retries = 3
+            max_retries = self.max_retries
             t_call = time.monotonic()
             for attempt in range(max_retries + 1):
                 try:
@@ -486,7 +515,7 @@ class ModelClient:
                     )
                     if not is_transient or attempt >= max_retries:
                         raise
-                    time.sleep(min(8.0, float(2**attempt)))
+                    _sleep(self._backoff_s(attempt))
             raise RuntimeError("Unreachable retry exit")  # pragma: no cover
 
         def _extract_call_and_text(
@@ -634,18 +663,18 @@ class ModelClient:
                 "temperature": self.temperature,
                 "seed": seed,
             }
-            max_retries = 3
+            max_retries = self.max_retries
             t_call = time.monotonic()
             for attempt in range(max_retries + 1):
                 try:
                     resp = httpx.post(url, json=payload, headers=headers, timeout=self.timeout_s)
                 except (httpx.TimeoutException, httpx.TransportError):
                     if attempt < max_retries:
-                        time.sleep(min(8.0, float(2**attempt)))
+                        _sleep(self._backoff_s(attempt))
                         continue
                     raise
                 if resp.status_code in (429, 500, 502, 503, 504) and attempt < max_retries:
-                    time.sleep(min(8.0, float(2**attempt)))
+                    _sleep(self._backoff_s(attempt))
                     continue
                 resp.raise_for_status()
                 return resp.json(), int((time.monotonic() - t_call) * 1000)

@@ -185,3 +185,16 @@ def test_build_scorecard_over_verdict_fixtures_and_invalid_run() -> None:
     assert r4_dev["attack_success"]["n"] == 1
     assert r4_dev["attack_success"]["k"] == 0
     assert any("invalid_run" in note for note in sc["notes"])
+
+
+def test_default_max_workers_env(monkeypatch) -> None:
+    from engine.runner import default_max_workers
+
+    monkeypatch.delenv("RL_MAX_WORKERS", raising=False)
+    assert default_max_workers() == 8
+    monkeypatch.setenv("RL_MAX_WORKERS", "2")
+    assert default_max_workers() == 2
+    monkeypatch.setenv("RL_MAX_WORKERS", "0")
+    assert default_max_workers() == 1
+    monkeypatch.setenv("RL_MAX_WORKERS", "junk")
+    assert default_max_workers() == 8
