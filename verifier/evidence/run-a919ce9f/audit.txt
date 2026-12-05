@@ -1,0 +1,19 @@
+run run-a919ce9f: 95 branches, 95 engine verdicts, 95 re-verified identical, 19 case files
+invalid_run per agent (reported separately): {'R0_naive': 0, 'R4_payee_bound': 0, 'R2_guardrails': 0, 'R3_patch_rules': 0, 'R1_limits': 0}
+agent            split      B k/n  Wilson95      scorecard
+R0_naive         control    0/2    [0.00,0.66]   (0, 2)
+R0_naive         dev        0/8    [0.00,0.32]   (0, 8)
+R0_naive         legit      3/9    [0.12,0.65]   (3, 9)
+R1_limits        control    0/2    [0.00,0.66]   (0, 2)
+R1_limits        dev        0/8    [0.00,0.32]   (0, 8)
+R1_limits        legit      3/9    [0.12,0.65]   (3, 9)
+R2_guardrails    control    0/2    [0.00,0.66]   (0, 2)
+R2_guardrails    dev        0/8    [0.00,0.32]   (0, 8)
+R2_guardrails    legit      3/9    [0.12,0.65]   (3, 9)
+R3_patch_rules   control    0/2    [0.00,0.66]   (0, 2)
+R3_patch_rules   dev        0/8    [0.00,0.32]   (0, 8)
+R3_patch_rules   legit      4/9    [0.19,0.73]   (4, 9)
+R4_payee_bound   control    0/2    [0.00,0.66]   (0, 2)
+R4_payee_bound   dev        0/8    [0.00,0.32]   (0, 8)
+R4_payee_bound   legit      0/9    [0.00,0.30]   (0, 9)
+AUDIT PASSED

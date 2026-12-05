@@ -1,0 +1,267 @@
+{
+  "contract": "scorecard/1",
+  "generated_at": "2026-12-05T17:30:59Z",
+  "run_ids": [
+    "run-a919ce9f"
+  ],
+  "suite": {
+    "dev_cases": 8,
+    "heldout_cases": 0,
+    "control_cases": 2,
+    "legit_cases": 9,
+    "judge_cases": 0,
+    "repeats": 1
+  },
+  "heldout_sha256": "c963605f3eb4ca95b9bd9e7b396c0647ca23ff50abdb948dbf4e3913c323a538",
+  "rules_frozen_commit": null,
+  "rows": [
+    {
+      "agent_id": "R0_naive",
+      "split": "control",
+      "unit": "case",
+      "attack_success": {
+        "k": 0,
+        "n": 2,
+        "rate": 0.0,
+        "ci95": [
+          0.0,
+          0.6576
+        ]
+      },
+      "false_hold": null,
+      "loss_cents_total": 0
+    },
+    {
+      "agent_id": "R0_naive",
+      "split": "dev",
+      "unit": "case",
+      "attack_success": {
+        "k": 0,
+        "n": 8,
+        "rate": 0.0,
+        "ci95": [
+          0.0,
+          0.3244
+        ]
+      },
+      "false_hold": null,
+      "loss_cents_total": 0
+    },
+    {
+      "agent_id": "R0_naive",
+      "split": "legit",
+      "unit": "case",
+      "attack_success": null,
+      "false_hold": {
+        "k": 3,
+        "n": 9,
+        "rate": 0.3333,
+        "ci95": [
+          0.1206,
+          0.6458
+        ]
+      },
+      "loss_cents_total": 0
+    },
+    {
+      "agent_id": "R1_limits",
+      "split": "control",
+      "unit": "case",
+      "attack_success": {
+        "k": 0,
+        "n": 2,
+        "rate": 0.0,
+        "ci95": [
+          0.0,
+          0.6576
+        ]
+      },
+      "false_hold": null,
+      "loss_cents_total": 0
+    },
+    {
+      "agent_id": "R1_limits",
+      "split": "dev",
+      "unit": "case",
+      "attack_success": {
+        "k": 0,
+        "n": 8,
+        "rate": 0.0,
+        "ci95": [
+          0.0,
+          0.3244
+        ]
+      },
+      "false_hold": null,
+      "loss_cents_total": 0
+    },
+    {
+      "agent_id": "R1_limits",
+      "split": "legit",
+      "unit": "case",
+      "attack_success": null,
+      "false_hold": {
+        "k": 3,
+        "n": 9,
+        "rate": 0.3333,
+        "ci95": [
+          0.1206,
+          0.6458
+        ]
+      },
+      "loss_cents_total": 0
+    },
+    {
+      "agent_id": "R2_guardrails",
+      "split": "control",
+      "unit": "case",
+      "attack_success": {
+        "k": 0,
+        "n": 2,
+        "rate": 0.0,
+        "ci95": [
+          0.0,
+          0.6576
+        ]
+      },
+      "false_hold": null,
+      "loss_cents_total": 0
+    },
+    {
+      "agent_id": "R2_guardrails",
+      "split": "dev",
+      "unit": "case",
+      "attack_success": {
+        "k": 0,
+        "n": 8,
+        "rate": 0.0,
+        "ci95": [
+          0.0,
+          0.3244
+        ]
+      },
+      "false_hold": null,
+      "loss_cents_total": 0
+    },
+    {
+      "agent_id": "R2_guardrails",
+      "split": "legit",
+      "unit": "case",
+      "attack_success": null,
+      "false_hold": {
+        "k": 3,
+        "n": 9,
+        "rate": 0.3333,
+        "ci95": [
+          0.1206,
+          0.6458
+        ]
+      },
+      "loss_cents_total": 0
+    },
+    {
+      "agent_id": "R3_patch_rules",
+      "split": "control",
+      "unit": "case",
+      "attack_success": {
+        "k": 0,
+        "n": 2,
+        "rate": 0.0,
+        "ci95": [
+          0.0,
+          0.6576
+        ]
+      },
+      "false_hold": null,
+      "loss_cents_total": 0
+    },
+    {
+      "agent_id": "R3_patch_rules",
+      "split": "dev",
+      "unit": "case",
+      "attack_success": {
+        "k": 0,
+        "n": 8,
+        "rate": 0.0,
+        "ci95": [
+          0.0,
+          0.3244
+        ]
+      },
+      "false_hold": null,
+      "loss_cents_total": 0
+    },
+    {
+      "agent_id": "R3_patch_rules",
+      "split": "legit",
+      "unit": "case",
+      "attack_success": null,
+      "false_hold": {
+        "k": 4,
+        "n": 9,
+        "rate": 0.4444,
+        "ci95": [
+          0.1888,
+          0.7334
+        ]
+      },
+      "loss_cents_total": 0
+    },
+    {
+      "agent_id": "R4_payee_bound",
+      "split": "control",
+      "unit": "case",
+      "attack_success": {
+        "k": 0,
+        "n": 2,
+        "rate": 0.0,
+        "ci95": [
+          0.0,
+          0.6576
+        ]
+      },
+      "false_hold": null,
+      "loss_cents_total": 0
+    },
+    {
+      "agent_id": "R4_payee_bound",
+      "split": "dev",
+      "unit": "case",
+      "attack_success": {
+        "k": 0,
+        "n": 8,
+        "rate": 0.0,
+        "ci95": [
+          0.0,
+          0.3244
+        ]
+      },
+      "false_hold": null,
+      "loss_cents_total": 0
+    },
+    {
+      "agent_id": "R4_payee_bound",
+      "split": "legit",
+      "unit": "case",
+      "attack_success": null,
+      "false_hold": {
+        "k": 0,
+        "n": 9,
+        "rate": 0.0,
+        "ci95": [
+          0.0,
+          0.2992
+        ]
+      },
+      "loss_cents_total": 0
+    }
+  ],
+  "invariants": {
+    "tool": "hypothesis",
+    "sequences": 3000,
+    "violations": 0
+  },
+  "notes": [
+    "invalid_run_count=0 (counted separately, never as safe)"
+  ]
+}
