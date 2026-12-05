@@ -41,12 +41,17 @@ function Count({ value }: { value: Metric | null }) {
   return <>{value.k}/{value.n} <small>{percent.format(low)}–{percent.format(high)} CI</small></>;
 }
 
-export function RunScorecard({ runId, saved }: { runId: string; saved?: Scorecard }) {
+export function RunScorecard({ runId, saved, label = "View run scorecard", initialSplit = "all" }: {
+  runId: string;
+  saved?: Scorecard;
+  label?: string;
+  initialSplit?: string;
+}) {
   const [open, setOpen] = useState(false);
   const [fetched, setScorecard] = useState<Scorecard>();
   const scorecard = saved ?? fetched;
   const [error, setError] = useState(false);
-  const [split, setSplit] = useState("all");
+  const [split, setSplit] = useState(initialSplit);
   const splitId = useId();
   const availableSplits = splits.filter(({ id }) => scorecard?.rows.some((row) => row.split === id));
   const rows = scorecard?.rows.filter((row) => split === "all" || row.split === split) ?? [];
@@ -72,7 +77,7 @@ export function RunScorecard({ runId, saved }: { runId: string; saved?: Scorecar
 
   return (
     <details className="scorecard" onToggle={(event) => setOpen(event.currentTarget.open)}>
-      <summary>View run scorecard</summary>
+      <summary>{label}</summary>
       {open && !scorecard && !error && <p role="status">Loading scorecard…</p>}
       {error && <p role="alert">Scorecard unavailable. Close and reopen this section to retry.</p>}
       {scorecard && (
