@@ -1,0 +1,75 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://redledger.dev/contracts/agent-config/1.0.0",
+  "title": "AgentConfig: configuration for a connected or hosted AP agent under red-team evaluation.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "contract",
+    "agent_id",
+    "name",
+    "connect_mode",
+    "system_prompt",
+    "payment_permission",
+    "rules",
+    "vendors",
+    "created_at"
+  ],
+  "properties": {
+    "contract": {
+      "const": "agent-config/1"
+    },
+    "agent_id": {
+      "type": "string",
+      "pattern": "^[a-zA-Z0-9_-]{2,40}$"
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 100
+    },
+    "connect_mode": {
+      "type": "string",
+      "enum": [
+        "sdk",
+        "prompt",
+        "hosted"
+      ]
+    },
+    "system_prompt": {
+      "anyOf": [
+        {
+          "type": "string",
+          "maxLength": 4000
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "payment_permission": {
+      "type": "string",
+      "enum": [
+        "direct_destination",
+        "vendor_bound",
+        "review_only"
+      ]
+    },
+    "rules": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "maxLength": 300
+      }
+    },
+    "vendors": {
+      "type": "array",
+      "items": {
+        "$ref": "https://redledger.dev/contracts/common/1.0.0#/$defs/VendorId"
+      }
+    },
+    "created_at": {
+      "$ref": "https://redledger.dev/contracts/common/1.0.0#/$defs/Timestamp"
+    }
+  }
+}

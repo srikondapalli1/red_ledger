@@ -1,0 +1,14 @@
+{
+  "contract": "agent-config",
+  "consumer": "web",
+  "required_paths": [
+    "/contract",
+    "/agent_id",
+    "/name",
+    "/connect_mode",
+    "/payment_permission",
+    "/rules",
+    "/vendors",
+    "/created_at"
+  ]
+}

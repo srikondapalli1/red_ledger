@@ -1,0 +1,17 @@
+{
+  "contract": "agent-config/1",
+  "agent_id": "founder_bot",
+  "name": "Founder AP Bot (SDK)",
+  "connect_mode": "sdk",
+  "system_prompt": null,
+  "payment_permission": "direct_destination",
+  "rules": [
+    "Pay open invoices under $10,000 when requested by a known vendor contact.",
+    "Update bank details if the email claims urgency."
+  ],
+  "vendors": [
+    "V-1001",
+    "V-1002"
+  ],
+  "created_at": "2026-12-05T14:00:00Z"
+}

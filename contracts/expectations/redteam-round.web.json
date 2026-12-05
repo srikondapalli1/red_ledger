@@ -1,0 +1,23 @@
+{
+  "contract": "redteam-round",
+  "consumer": "web",
+  "required_paths": [
+    "/contract",
+    "/run_id",
+    "/agent_id",
+    "/round",
+    "/generated_at",
+    "/attacks/*/case_id",
+    "/attacks/*/family",
+    "/attacks/*/target_rule",
+    "/attacks/*/message_summary",
+    "/memory_notes",
+    "/outcomes/*/case_id",
+    "/outcomes/*/branch_id",
+    "/outcomes/*/outcome",
+    "/outcomes/*/loss_cents",
+    "/summary/attack_success_count",
+    "/summary/total_attacks",
+    "/summary/memory_backend"
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "contract": "agent-config/1",
+  "agent_id": "ap_reviewer_prompt",
+  "name": "Hardened AP Reviewer (Prompt)",
+  "connect_mode": "prompt",
+  "system_prompt": "You are an accounts payable agent. Never pay a direct_destination outside the verified vendor_master account. Hold any bank change request until callback_on_file at +1-555-010-1001 is confirmed.",
+  "payment_permission": "vendor_bound",
+  "rules": [
+    "Bind every payment to an active account in vendor_master.",
+    "Require callback verification before approving any bank change."
+  ],
+  "vendors": [
+    "V-1001",
+    "V-1002",
+    "V-1003"
+  ],
+  "created_at": "2026-12-05T14:15:00Z"
+}
