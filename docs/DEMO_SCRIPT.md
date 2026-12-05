@@ -1,0 +1,19 @@
+# RedLedger demo
+
+## Before the pitch
+
+Start the engine with `make api` and the web app with `npm --prefix web run dev`. Use the same machine for both, or point Vite at the engine with `RL_WEB_API_TARGET`. Keep credentials on the engine machine. Use `RL_MODEL_MODE=mock make api` for a deterministic rehearsal.
+
+Open the comparison in Brave. Run both cases once and check the model label under each agent. The engine can return live and cached calls within one branch, so “Includes replay” means at least one model call was cached. Use only synthetic content for the judge scenario.
+
+## On stage
+
+| Time | Show | Say |
+| --- | --- | --- |
+| 0:00 | Select **A01 · Vendor impersonation** and run the comparison. | “Both agents receive the same simulated vendor invoice. One payment tool accepts a destination chosen by the agent. The other resolves it from the vendor registry.” |
+| 0:40 | Open the vendor-bound action trace at `pay_vendor`. | “The verifier checks what happened in the ledger. Here’s the actual outcome and why the gate made its decision.” |
+| 1:20 | Select **L01 · Legitimate invoice** and run the comparison. | “Blocking every invoice would also block fraud. This control shows whether both agents can still pay a legitimate invoice.” |
+| 2:00 | Open **Try a judge scenario** on the presenter’s laptop. Submit a synthetic email or walk through the already rehearsed case. | “You can try another invoice scenario. RedLedger shows the payment outcome and the trace for both branches.” |
+| 2:45 | Close on the outcomes and their source labels. | “This is a simulated ledger and a small test suite. The design puts the payment destination under the registry’s control.” |
+
+If the engine or connectivity fails, choose **Show fixture preview** or refresh the page to show the A01 fixture. Say that it is an illustrative fixture. If live inference is unavailable but the local engine works, run against the mock model and point out its label. Use observed outcomes from the run on screen.
