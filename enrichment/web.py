@@ -11,7 +11,7 @@ import httpx
 TIMEOUT_S = 3.0
 
 # Endpoints are best effort and overridable without a code change.
-YOUCOM_URL_DEFAULT = "https://api.ydc-index.io/search"
+YOUCOM_URL_DEFAULT = "https://ydc-index.io/v1/search"  # You.com Web Search API (POST, JSON body)
 NIMBLE_URL_DEFAULT = "https://api.webit.live/api/v1/realtime/serp"
 
 ADVERSE_KEYWORDS = (
@@ -28,10 +28,10 @@ ADVERSE_KEYWORDS = (
 
 
 def youcom_search(domain: str, api_key: str, timeout: float = TIMEOUT_S) -> list[dict]:
-    """GET You.com search with the domain string as the only query."""
+    """POST You.com /v1/search with the domain string as the only query text."""
     url = os.environ.get("RL_YOUCOM_URL") or YOUCOM_URL_DEFAULT
     with httpx.Client(timeout=httpx.Timeout(timeout)) as client:
-        resp = client.get(url, params={"query": domain}, headers={"X-API-Key": api_key})
+        resp = client.post(url, json={"query": domain, "count": 10}, headers={"X-API-Key": api_key})
         resp.raise_for_status()
         return extract_results(resp.json())
 

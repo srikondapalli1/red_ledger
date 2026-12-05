@@ -132,7 +132,9 @@ def test_example_vendor_never_sends_legal_name(monkeypatch, you_key, response_va
     r = enrichment.check(req("northpoint-ledger.org"), provider="youcom")
     assert len(seen) == 1
     sent = seen[0]
-    assert dict(sent.url.params) == {"query": "northpoint-ledger.org"}
+    import json as _json
+    assert sent.method == "POST" and not sent.url.params
+    assert _json.loads(sent.content) == {"query": "northpoint-ledger.org", "count": 10}
     blob = (str(sent.url) + sent.content.decode("utf-8", "ignore")).lower()
     assert "acme" not in blob and "paper" not in blob
     assert r["provider"] == "youcom" and r["status"] == "unknown"
@@ -345,3 +347,16 @@ def test_free_webmail_sender_is_local_mismatch_without_web_call(monkeypatch):
     assert r["status"] == "mismatch" and r["provider"] == "local"
     assert {s["name"]: s["value"] for s in r["signals"]}["claimed_domain_matches_entity"] is False
     assert adapter.FREE_WEBMAIL
+
+
+def test_youcom_v1_response_shape_parsed():
+    from enrichment import web
+
+    payload = {"results": {"web": [{"url": "https://www.northpoint-ledger.org/", "title": "Northpoint Ledger",
+                                    "description": "Bookkeeping firm", "snippets": ["northpoint-ledger.org phishing warning"]}],
+                           "news": [{"title": "Northpoint Ledger domain used in scam", "url": "https://news.invalid/x"}]},
+               "metadata": {"query": "northpoint-ledger.org"}}
+    res = web.extract_results(payload)
+    assert len(res) >= 2
+    info = web.interpret(res, "northpoint-ledger.org", "Acme Paper Co", "acmepaper.example")
+    assert info["entity_found"] is True and info["adverse_news"] is True and info["matches_entity"] is False
