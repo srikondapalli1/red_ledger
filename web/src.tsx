@@ -80,7 +80,7 @@ function App() {
             <a href="#evaluation">Audit results</a>
             {!fixtureOnly && <a href="#judge" onClick={() => { const details = document.querySelector<HTMLDetailsElement>("#judge"); if (details) details.open = true; }}>Judge scenario</a>}
           </nav>
-          <span className="environment">Synthetic data</span>
+          <span className="environment">Simulation only</span>
         </div>
       </header>
       <main className="shell">
