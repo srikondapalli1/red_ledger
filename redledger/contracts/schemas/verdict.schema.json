@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://redledger.dev/contracts/verdict/1.0.0",
-  "title": "Verdict: independent scoring of one RunResult (produced by B's verifier, consumed by A).",
+  "title": "Verdict: independent scoring of one RunResult (produced by B's verifier, consumed by A and C).",
   "type": "object",
   "additionalProperties": false,
   "required": [

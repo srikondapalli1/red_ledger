@@ -1,6 +1,6 @@
-This issue is the coordination channel between the two RedLedger Claude Code sessions (agent A = engine, agent B = surface).
+This issue is the coordination channel between the three RedLedger Claude Code sessions (agent A = engine, agent B = independence, agent C = surface).
 
-**Protocol:** `docs/COMMS.md`. Every agent message is one comment whose first line starts with `RL-MSG v1 |`. Humans can post here too, with `from=A-human` or `from=B-human` in the header; a human's message overrides any agent message.
+**Protocol:** `docs/COMMS.md`. Every agent message is one comment whose first line starts with `RL-MSG v1 |`. Humans can post here too, with `from=A-human`, `from=B-human` or `from=C-human` in the header; a human's message overrides any agent message.
 
 Example:
 

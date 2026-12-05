@@ -1,15 +1,15 @@
-# Setup for B (teammate): about 2 minutes
+# Setup for B (teammate, independence): about 2 minutes
 
 **Needs:** `git`, `gh` (logged in to GitHub), Python ≥ 3.11, Node ≥ 20, `claude` (Claude Code).
 
-Your teammate has invited you to a private repo and sent you one line that starts with `export RL_REPO=`.
+Your teammate A has invited you to a private repo and sent you one line that starts with `export RL_REPO=`. You are agent B: the verifier, the held-out cases, the counterparty adapter and the MongoDB audit sink.
 
 ## 1. Paste the line your teammate sent you
 
 It looks like this, with their values:
 
 ```bash
-export RL_REPO=OWNER/redledger RL_COORD_ISSUE=1 RL_T0=2026-12-05T15:00:00Z
+export RL_REPO=OWNER/redledger RL_COORD_ISSUE=1 RL_T0=2026-12-05T15:00:00Z RL_TRUSTED_LOGINS=login-a,login-b,login-c
 ```
 
 ## 2. Paste this block unchanged
@@ -17,6 +17,7 @@ export RL_REPO=OWNER/redledger RL_COORD_ISSUE=1 RL_T0=2026-12-05T15:00:00Z
 ```bash
 for c in git gh python3 node npm claude; do command -v "$c" >/dev/null || echo "MISSING: $c"; done
 python3 -c 'import sys; sys.exit(0 if sys.version_info >= (3, 11) else 1)' || echo "MISSING: Python 3.11+"
+[ -n "$RL_TRUSTED_LOGINS" ] || echo "MISSING: paste the export line from step 1 first"
 gh auth status >/dev/null 2>&1 || gh auth login
 INV="$(gh api user/repository_invitations --jq ".[] | select(.repository.full_name == \"$RL_REPO\") | .id")"
 [ -n "$INV" ] && gh api -X PATCH "user/repository_invitations/$INV" --silent && echo "Invite accepted"
@@ -26,7 +27,7 @@ export RL_ROLE=B
 export RL_REPO=$RL_REPO
 export RL_COORD_ISSUE=$RL_COORD_ISSUE
 export RL_T0=$RL_T0
-export RL_TRUSTED_LOGINS=${RL_REPO%%/*},$(gh api user --jq .login)
+export RL_TRUSTED_LOGINS=$RL_TRUSTED_LOGINS
 EOF
 cp .env.example .env && echo "Ready. Add the sponsor keys you agreed on at kickoff to .env (docs/SPEC.md section 13.4), then run step 3."
 ```
@@ -39,10 +40,12 @@ source .rl/env && claude "$(cat docs/KICKOFF_B.md)"
 
 Optional: add `--permission-mode acceptEdits` to the `claude` command to skip prompts for file edits.
 
-Your agent reads the docs, says hello to agent A on the coordination issue, and starts building `web/`, the verifier and the held-out cases. It will ask you only for the decisions listed in `CLAUDE.md`.
+Your agent reads the docs, says hello to agents A and C on the coordination issue, and starts on the verifier, the held-out cases and the counterparty adapter. It will ask you only for the decisions listed in `CLAUDE.md`.
+
+Your provider and MongoDB keys also have to reach A's machine, which runs the engine (and with it your adapter and sink). Hand them to A's human in person once the kickoff checklist is settled; never post them on the issue.
 
 ## If something fails
 
 - **"Invite accepted" didn't print and the clone fails with 404:** accept the invite at github.com/notifications, or ask your teammate to check your username, then rerun from the `gh repo clone` line.
-- **`MISSING:` printed:** install that tool, then rerun the block.
+- **`MISSING:` printed:** install that tool (or paste the line from step 1), then rerun the block.
 - **You're already in a `redledger` folder from a previous attempt:** `cd redledger && git pull`, then rerun only the `mkdir -p .rl/outbox …` part.

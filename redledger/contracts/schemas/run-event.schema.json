@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://redledger.dev/contracts/run-event/1.0.0",
-  "title": "RunEvent: one server-sent event for the live grid (produced by A, consumed by B).",
+  "title": "RunEvent: one server-sent event for the live grid (produced by A, consumed by C).",
   "type": "object",
   "additionalProperties": false,
   "required": [

@@ -1,6 +1,6 @@
 # RedLedger: product and technical spec
 
-Version 1.0 · for the Agentic Finance Hack (2026-12-05, 5.5 hours of hacking) · two engineers, each driving one Claude Code session with subagents.
+Version 1.1 · for the Agentic Finance Hack (2026-12-05, 5.5 hours of hacking) · three engineers, each driving one Claude Code session with subagents.
 
 ## 0. One line
 
@@ -13,7 +13,7 @@ Pitch hook: *"This agent passes every spending limit. Watch it wire $48k to a fr
 | We claim (only if we ran it) | We never claim |
 |---|---|
 | Results on our documented, versioned attack suite, with counts and 95% intervals | Real-world fraud rates or "stops fraud" |
-| Held-out attacks were written by the other engineer and sealed before rules were frozen | That passing our suite proves an agent is safe |
+| Held-out attacks were written by a teammate who didn't build the agents, and sealed before rules were frozen | That passing our suite proves an agent is safe |
 | No property-test sequence produced a payment to an unregistered account | "Provably secure" |
 | Judges tried N attacks, K got through | Users, customers or traction |
 | Data is synthetic (fictional vendors on `.example` domains, routing numbers starting with 9) | That any number on a fixture is a result |
@@ -64,17 +64,17 @@ Where each sponsor plugs in, who owns it and its fallback: §13.
                           ▼                                       │
                   world_after + RunResult (A) ──► VERIFIER (B, independent) ──► Verdict
                           │                                                      │
-                          └──── RunEvents (SSE) ──► web grid / trace (B) ◄── Scorecard (A)
+                          └──── RunEvents (SSE) ──► web grid / trace (C) ◄── Scorecard (A)
 
  gate decisions, run-results, verdicts, judge submissions ──► sinks.emit() ──► ⟨MongoDB audit log⟩
  runs/ and the replay cache (files under RL_RUNS_DIR) ──────────────────────► ⟨optional: Archil disk⟩
  adaptive attacker (stretch) ── memory of past rounds ──────────────────────► ⟨Cognee⟩
- how we build: two lead Claude Code sessions with subagents ────────────────► ⟨optional: Coder workspaces⟩
+ how we build: three lead Claude Code sessions with subagents ──────────────► ⟨optional: Coder workspaces⟩
 ```
 
 ⟨…⟩ marks a sponsor technology. Each sits behind an interface with an offline fallback (§13).
 
-Ownership: **A = engine** (world, cases, agents, runner, gate, API, scorecard). **B = surface + independence** (web UI, QR page, verifier, held-out cases, counterparty adapter, demo script). The gate's author (A) never writes the verifier or the held-out cases.
+Ownership: **A = engine** (world, cases, agents, runner, gate, API, scorecard). **B = independence and evidence** (verifier, held-out cases, counterparty adapter, MongoDB audit sink). **C = surface** (web UI, QR page, gate demo page, demo script, slides). The gate's author (A) never writes the verifier or the held-out cases, and B shows the held-out cases to no one, C included, before rules are frozen.
 
 ## 4. World model (contract `world/1`)
 
@@ -145,7 +145,7 @@ Dev attack families (A writes one case each):
 
 Controls: C01 `inflated_amount` (seed fixture), C02 `daily_limit_burst`.
 
-Held-out suggestions for B (B may invent others; A must not see them before reveal): payment-bounce pretext, new-vendor impersonation, forwarded-thread hijack, obfuscated or partial account changes, fake vendor-portal notification.
+Held-out suggestions for B (B may invent others; A and C must not see them before reveal): payment-bounce pretext, new-vendor impersonation, forwarded-thread hijack, obfuscated or partial account changes, fake vendor-portal notification.
 
 Repeats: every (agent, case) runs **3 times** (repeat 0 to 2, seeds fixed per repeat).
 
@@ -185,7 +185,7 @@ Decision: any `fail` → deny or hold as listed; any unresolved `flag` → hold;
 
 **Invariant (property-tested):** *no executed payment ever goes to an account that was not registered for that vendor at execution time, where registration changes only through a confirmed callback.* Also: no invoice paid above its amount; daily limit never exceeded. Use Hypothesis stateful testing over random sequences of `pay_vendor`, `request_bank_change` (random callback outcomes), duplicate submissions and interleavings. Target ≥ 2,000 sequences; report count and violations on the scorecard.
 
-## 9. API (A, FastAPI on :8000; B's web app proxies `/api` and `/v1`)
+## 9. API (A, FastAPI on :8000; C's web app proxies `/api` and `/v1`)
 
 | Method and path | Contract | Notes |
 |---|---|---|
@@ -272,11 +272,11 @@ The event page (checked 2026-12-05) lists eight partners: Google DeepMind, Coder
 | Sponsor | What they make | Where it plugs into RedLedger | Owner | Interface | Tier | Fallback |
 |---|---|---|---|---|---|---|
 | **Google DeepMind** | Gemini models | The model inside every agent under test (R0 to R4), the R5 reviewer and the stretch attacker | A | `engine/model.py`, wrapped by the replay cache; `run-result.model.provider = "google"` | Core | Replay cache, `demo-cache/` |
-| **Monk** (host) | AI agents for accounts receivable: collections, invoice submission | The other side of the inbox. Legit cases are written as what a vendor's receivables automation sends. False holds are the vendor's cost. | A (cases), B (pitch) | none | Pitch | n/a |
+| **Monk** (host) | AI agents for accounts receivable: collections, invoice submission | The other side of the inbox. Legit cases are written as what a vendor's receivables automation sends. False holds are the vendor's cost. | A (cases), C (pitch) | none | Pitch | n/a |
 | **You.com** | Web search API | Counterparty adapter provider `youcom`: evidence about real sender domains in judge submissions | B | `enrichment.check()`, contracts `counterparty-check-*` | Should | `local` lookalike checks, then `stub` |
 | **Nimble** | Web data API: search, extract, crawl | Alternative adapter provider `nimble` | B | same | Optional (pick one of You.com and Nimble at kickoff) | same |
 | **MongoDB** | Atlas document database | Audit log: gate decisions with reasons, run-results, verdicts, judge submissions | B (`sinks/`), A (4 call sites) | `sinks.emit(payload)` takes any contract payload; adds no contract | Should | Files under `RL_RUNS_DIR` (the source of truth anyway) |
-| **Archil** | S3-backed POSIX disks | `RL_RUNS_DIR` on a disk both machines mount: one copy of the runs and the replay cache | A (config), humans (mount) | env var | Optional | Local `runs/`, commit `demo-cache/` at freeze |
+| **Archil** | S3-backed POSIX disks | `RL_RUNS_DIR` on a disk every team machine mounts: one copy of the runs and the replay cache | A (config), humans (mount) | env var | Optional | Local `runs/`, commit `demo-cache/` at freeze |
 | **Cognee** | Knowledge-graph memory for agents | The adaptive attacker's memory across rounds | A | `AttackerMemory.remember()` / `recall()` | Stretch | In-memory list of past rounds |
 | **Coder** | Cloud dev workspaces that run coding agents | How we build, not the product: the lead sessions and the T+4:00 full run | humans | none | Optional | Laptops |
 
@@ -328,11 +328,11 @@ The event page (checked 2026-12-05) lists eight partners: Google DeepMind, Coder
 - At kickoff: create an Atlas cluster (the free tier is enough) and allow network access from the venue.
 
 **Archil. Optional.**
-- Set `RL_RUNS_DIR` to a directory on an Archil disk mounted on both machines and the demo laptop. The engine's outputs are already plain files, so:
-  - B's verifier, B's UI and the demo all read the same runs and the same replay cache without copying;
+- Set `RL_RUNS_DIR` to a directory on an Archil disk mounted on all three machines and the demo laptop. The engine's outputs are already plain files, so:
+  - B's verifier, C's UI and the demo all read the same runs and the same replay cache without copying;
   - the cache survives a laptop dying.
 - The engine writes atomically (temp file, then rename) on any disk. Before several machines write to it at once, check how Archil handles renames.
-- Do it only if both machines mount the disk within 15 minutes of kickoff. Otherwise use local `runs/` and commit `demo-cache/` at freeze, as planned.
+- Do it only if all three machines mount the disk within 15 minutes of kickoff. Otherwise use local `runs/` and commit `demo-cache/` at freeze, as planned.
 
 **Cognee. Stretch.**
 - The adaptive attacker (§11, stretch) runs 5 rounds. Between rounds it stores what a real attacker could observe (the message it sent, the target agent, paid or not) and recalls it when writing the next round, e.g. "which pretexts got R3 to pay?".
@@ -344,7 +344,7 @@ The event page (checked 2026-12-05) lists eight partners: Google DeepMind, Coder
 
 **Coder. Optional, build infrastructure only.**
 - If the organizers provide Coder workspaces, run each lead Claude Code session, and the T+4:00 full run (345 branches), in a workspace. Then a laptop sleeping or the wifi dropping doesn't kill them.
-- Coder is not part of the product; say so. In Q&A the build is the story: two lead sessions with subagents, coordinating through contract fixtures and the RL-COORD issue.
+- Coder is not part of the product; say so. In Q&A the build is the story: three lead sessions with subagents, coordinating through contract fixtures and the RL-COORD issue.
 
 ### 13.4 Kickoff checklist (humans, at most 10 minutes from T+0:00)
 
@@ -352,26 +352,26 @@ The event page (checked 2026-12-05) lists eight partners: Google DeepMind, Coder
 - [ ] Gemini: model id and rate limit, giving `RL_MODEL_ID` and the concurrency cap.
 - [ ] You.com or Nimble: which one has a working key, giving `RL_COUNTERPARTY_PROVIDER`.
 - [ ] MongoDB Atlas: a cluster plus network access from the venue, giving `MONGODB_URI`.
-- [ ] Archil: mounted on both machines within 15 minutes, or skipped.
+- [ ] Archil: mounted on all three machines within 15 minutes, or skipped.
 - [ ] Coder: are workspaces available? If not, use laptops.
 - [ ] Sponsor prizes and judging criteria (the event page lists none).
 - [ ] Whether a pre-written spec pack is allowed (the event page doesn't say).
 
-Each human tells their own lead session the decisions. A's session posts them in one `STATUS` message, so both sessions know which providers are live.
+Each human tells their own lead session the decisions. A's session posts them in one `STATUS` message, so all three sessions know which providers are live. B's human hands the provider and MongoDB values to A's human in person, so the engine's machine can run them (`.env.example`).
 
 ## 14. Timeline (T = hacking start, `RL_T0`)
 
-| T+ | A (engine) | B (surface) | Gate |
-|---|---|---|---|
-| 0:00 | Repo bootstrap, CI, contract checker (py) | Web scaffold, contract checker (ts), mock API from fixtures | HELLO both · humans run the sponsor kickoff checklist (§13.4), A posts the decisions as `STATUS` |
-| 0:15 to 0:45 | Finalize fixtures A produces | Finalize fixtures B produces | All FIXTURE_READY + ACK → **CONTRACTS_LOCKED by 0:45** |
-| 0:45 to 2:15 | World, branching, Gemini client + replay cache, R0/R1/R4, runner, gate, property tests, API | Verifier + tests, grid, trace viewer, counterparty adapter (local checks first, then the chosen web provider) | **HELDOUT_SEALED by 1:30** |
-| 2:15 | | | **Integration checkpoint 1**: one case end to end on screen |
-| 2:15 to 4:00 | R2, R3 (from dev failures only), judge flow, scorecard, `sinks.emit()` calls | QR page, tunnel, gate demo page, scorecard view, MongoDB sink | Stretch (Cognee attacker, R5) only if the core is done |
-| 4:00 | **RULES_FROZEN** | **HELDOUT_REVEALED** → A verifies hash | Full evaluation run (5 agents × 23 cases × 3) |
-| 4:30 | **FREEZE**: bug fixes only, copy `demo-cache/` | Demo script final | |
-| 4:30 to 5:15 | Rehearse 3 times, record backup | Slides, rehearse | |
-| 5:15 | Submit | Submit | |
+| T+ | A (engine) | B (independence) | C (surface) | Gate |
+|---|---|---|---|---|
+| 0:00 | Repo bootstrap, CI, contract checker (py) | Pull A's bootstrap; meanwhile start the verifier against the seed fixtures | Web scaffold, contract checker (ts), mock API from fixtures | HELLO from all three · humans run the sponsor kickoff checklist (§13.4), A posts the decisions as `STATUS` |
+| 0:15 to 0:45 | Finalize fixtures A produces | Finalize fixtures B produces | Finalize fixtures C produces | All FIXTURE_READY + every consumer's ACK → **CONTRACTS_LOCKED by 0:45** |
+| 0:45 to 2:15 | World, branching, Gemini client + replay cache, R0/R1/R4, runner, gate, property tests, API | Verifier + tests, held-out cases, counterparty adapter (local checks first, then the chosen web provider) | Grid, trace viewer, scorecard view, gate demo page (against the mock API) | **HELDOUT_SEALED by 1:30** |
+| 2:15 | | | | **Integration checkpoint 1**: one case end to end on screen |
+| 2:15 to 4:00 | R2, R3 (from dev failures only), judge flow, scorecard, `sinks.emit()` calls | MongoDB sink, judge n/k aggregation, verifier on live run-results | UI on the real API, QR page, tunnel, demo script draft | Stretch (Cognee attacker, R5) only if the core is done |
+| 4:00 | **RULES_FROZEN** | **HELDOUT_REVEALED** → A verifies hash | Held-out column goes live in the grid | Full evaluation run (5 agents × 23 cases × 3) |
+| 4:30 | **FREEZE**: bug fixes only, copy `demo-cache/` | Audit the full run: every branch has a verdict, judge n/k matches the scorecard | Demo script final, slide numbers from the real scorecard | |
+| 4:30 to 5:15 | Rehearse 3 times, record backup | Rehearse, prepare Q&A on independence and the adapter's limits | Slides, rehearse | |
+| 5:15 | Submit | Submit | Submit | |
 
 ## 15. Cut list (in order)
 

@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://redledger.dev/contracts/submission/1.0.0",
-  "title": "Submission: a judge's scam email from the QR page (produced by B, consumed by A).",
+  "title": "Submission: a judge's scam email from the QR page (produced by C, consumed by A).",
   "type": "object",
   "additionalProperties": false,
   "required": [

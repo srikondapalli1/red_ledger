@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://redledger.dev/contracts/scorecard/1.0.0",
-  "title": "Scorecard: aggregated results (produced by A, consumed by B).",
+  "title": "Scorecard: aggregated results (produced by A, consumed by C).",
   "type": "object",
   "additionalProperties": false,
   "required": [

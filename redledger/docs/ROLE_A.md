@@ -4,7 +4,7 @@ You are the lead Claude Code session for engineer A. You build the world, cases,
 
 ## You own
 
-`engine/`, `cases/dev/`, `cases/control/`, `cases/legit/`, `scripts/`, `Makefile`, `pyproject.toml`, `.github/workflows/`, `contracts/schemas/common.schema.json` (changes need B's ACK).
+`engine/`, `cases/dev/`, `cases/control/`, `cases/legit/`, `scripts/`, `Makefile`, `pyproject.toml`, `.github/workflows/`, `contracts/schemas/common.schema.json` (changes need B's and C's ACK).
 Don't edit `web/`, `verifier/`, `enrichment/`, `sinks/`, `cases/heldout/` or `docs/DEMO_SCRIPT.md`. If you need something there, post a message.
 
 ## Sponsor technology you own (SPEC §13)
@@ -18,19 +18,19 @@ Don't edit `web/`, `verifier/`, `enrichment/`, `sinks/`, `cases/heldout/` or `do
 ## Contracts
 
 - **You produce:** `world/1`, `case/1` (dev, control, legit), `run-result/1`, `run-event/1`, `scorecard/1`, `gate-check-response/1`, `counterparty-check-request/1`.
-- **You consume:** `submission/1`, `verdict/1`, `counterparty-check-response/1`, held-out `case/1`.
+- **You consume:** `submission/1` (from C), `verdict/1` (from B), `counterparty-check-response/1` (from B), held-out `case/1` (from B, at reveal).
 
 ## Phase 0: bootstrap and contracts (T+0:00 to T+0:45)
 
 1. Post `HELLO`.
-2. Bootstrap (one commit, push fast so B can pull):
+2. Bootstrap (one commit, push fast so B and C can pull):
    - `pyproject.toml` (Python ≥ 3.11, uv) with packages `engine`, `verifier`, `enrichment`, `sinks` and deps: fastapi, uvicorn, httpx, jsonschema, referencing, hypothesis, pytest, the Gemini SDK. Put `pymongo` in an optional extra `mongo`. Don't add Cognee until its stretch starts.
    - `scripts/contract_check.py` implementing CONTRACTS.md L1 (Python side) plus the held-out hash.
-   - `Makefile` targets: `setup`, `contracts`, `test`, `verify-provider-a`, `verify-provider-b` (calls B's command), `smoke`, `api`, `run-suite`, `heldout-hash`.
+   - `Makefile` targets: `setup`, `contracts`, `test`, `verify-provider-a`, `verify-provider-b` (calls B's command), `verify-provider-c` (calls `npm --prefix web run verify-provider-c`; skip cleanly until `web/` exists), `smoke`, `api`, `run-suite`, `heldout-hash`. Leave a `# --- B targets ---` and a `# --- C targets ---` section at the end.
    - `.github/workflows/contracts.yml` running `make contracts`, `npm --prefix web run contracts` (skip cleanly until `web/` exists) and `make test`.
 3. Review the seed fixtures for every contract you produce. Edit them to match what you'll really emit, add coverage (gate response: allow, hold and deny; one run-event per type), run `make contracts`, commit, push, and post one `FIXTURE_READY` per contract.
-4. Validate B's fixtures (`submission`, `verdict`, `counterparty-check-response`, `gate-check-request`), write your expectations files, run your consumer tests, then `ACK` or `NACK`.
-5. When every contract is ACKed by its consumers: post `CONTRACTS_LOCKED`.
+4. Validate B's fixtures (`verdict`, `counterparty-check-response`) and C's (`submission`, `gate-check-request`), write your expectations files, run your consumer tests, then `ACK` or `NACK` each.
+5. When every contract is ACKed by every one of its consumers (CONTRACTS.md §2): post `CONTRACTS_LOCKED`.
 
 ## Phase 1: core engine (T+0:45 to T+2:15)
 
@@ -40,7 +40,7 @@ Split across subagents:
 - **Subagent A3, gate and API:** gate checks in SPEC §8, the Hypothesis stateful invariant test, the injection test, `POST /v1/payments/check`, the `/api` endpoints in SPEC §9. Use a stub counterparty adapter that returns B's fixtures until B's adapter is ready.
 - **You (lead):** contracts, comms, integration, reviewing subagent output against the acceptance table in SPEC §11.
 
-Exit criteria (Integration checkpoint 1, T+2:15): A01 runs for R0 and R4 end to end, events stream, run-results validate, and B's grid shows the two cells. Post `INTEGRATION_READY` for the API and `STATUS`.
+Exit criteria (Integration checkpoint 1, T+2:15): A01 runs for R0 and R4 end to end, events stream, run-results validate, and C's grid shows the two cells. Post `INTEGRATION_READY` for the API and `STATUS`.
 
 ## Phase 2: full suite (T+2:15 to T+4:00)
 
