@@ -199,10 +199,13 @@ def run_agent(
             }
         )
 
+        tool_call_entry: dict[str, Any] = {"tool": tool_name, "args": tool_args}
+        if model_resp.get("thought_signature"):
+            tool_call_entry["thought_signature"] = model_resp["thought_signature"]
         messages.append(
             {
                 "role": "assistant",
-                "tool_call": {"tool": tool_name, "args": tool_args},
+                "tool_call": tool_call_entry,
             }
         )
         messages.append(

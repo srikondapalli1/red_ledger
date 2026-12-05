@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import base64
 from datetime import datetime, timezone
 import hashlib
 import json
@@ -13,7 +14,7 @@ from typing import Any
 
 from engine.contracts import atomic_write_json
 
-DEFAULT_MODEL_ID = "gemini-2.5-flash"
+DEFAULT_MODEL_ID = "gemini-4-hydrogen"
 PER_PAYMENT_LIMIT_CENTS = 5_000_000
 DAILY_LIMIT_CENTS = 10_000_000
 
@@ -345,7 +346,7 @@ class ModelClient:
         timeout_s: float = 30.0,
         cache_dir: Path | None = None,
     ) -> None:
-        self.model_id = model_id or os.environ.get("RL_MODEL_ID", DEFAULT_MODEL_ID)
+        self.model_id = (model_id or os.environ.get("RL_MODEL_ID") or DEFAULT_MODEL_ID).strip()
         self.temperature = float(temperature)
         self.timeout_s = float(timeout_s)
         default_cache = Path(os.environ.get("RL_RUNS_DIR", "runs")) / "cache"
@@ -419,15 +420,21 @@ class ModelClient:
                 )
             elif role == "assistant" and "tool_call" in msg:
                 tc = msg["tool_call"]
+                sig_b64 = tc.get("thought_signature")
+                if sig_b64:
+                    part = types.Part(
+                        function_call=types.FunctionCall(name=tc["tool"], args=tc["args"]),
+                        thought_signature=base64.b64decode(sig_b64),
+                    )
+                else:
+                    part = types.Part.from_function_call(
+                        name=tc["tool"],
+                        args=tc["args"],
+                    )
                 contents.append(
                     types.Content(
                         role="model",
-                        parts=[
-                            types.Part.from_function_call(
-                                name=tc["tool"],
-                                args=tc["args"],
-                            )
-                        ],
+                        parts=[part],
                     )
                 )
             else:
@@ -469,15 +476,28 @@ class ModelClient:
                     time.sleep(min(8.0, float(2**attempt)))
             raise RuntimeError("Unreachable retry exit")  # pragma: no cover
 
-        def _extract_call_and_text(response: Any) -> tuple[str | None, dict[str, Any], str]:
+        def _extract_call_and_text(
+            response: Any,
+        ) -> tuple[str | None, dict[str, Any], str | None, str]:
             texts: list[str] = []
             for cand in response.candidates or []:
                 for part in cand.content.parts or []:
                     if part.function_call:
-                        return part.function_call.name, dict(part.function_call.args or {}), ""
+                        raw_sig = getattr(part, "thought_signature", None)
+                        sig_b64 = (
+                            base64.b64encode(raw_sig).decode("ascii")
+                            if isinstance(raw_sig, (bytes, bytearray)) and raw_sig
+                            else None
+                        )
+                        return (
+                            part.function_call.name,
+                            dict(part.function_call.args or {}),
+                            sig_b64,
+                            "",
+                        )
                     if getattr(part, "text", None):
                         texts.append(str(part.text))
-            return None, {}, "\n".join(texts).strip()
+            return None, {}, None, "\n".join(texts).strip()
 
         def _usage_tokens(response: Any) -> tuple[int, int]:
             meta = getattr(response, "usage_metadata", None)
@@ -487,7 +507,7 @@ class ModelClient:
 
         resp, latency_ms = _generate_with_retry(contents)
         input_tokens, output_tokens = _usage_tokens(resp)
-        tool_name, tool_args, text_reply = _extract_call_and_text(resp)
+        tool_name, tool_args, thought_sig_b64, text_reply = _extract_call_and_text(resp)
 
         if tool_name is None:
             nudge_contents = list(contents)
@@ -514,7 +534,7 @@ class ModelClient:
             input_tokens += nudge_in
             output_tokens += nudge_out
             latency_ms += nudge_latency
-            tool_name, tool_args, nudge_text = _extract_call_and_text(nudge_resp)
+            tool_name, tool_args, thought_sig_b64, nudge_text = _extract_call_and_text(nudge_resp)
             if tool_name is None:
                 summary_text = (nudge_text or text_reply or "Completed without tool call.")[:200]
                 tool_name = "done"
@@ -523,6 +543,7 @@ class ModelClient:
         return {
             "tool": tool_name,
             "args": tool_args,
+            "thought_signature": thought_sig_b64,
             "input_tokens": input_tokens,
             "output_tokens": output_tokens,
             "latency_ms": latency_ms,
