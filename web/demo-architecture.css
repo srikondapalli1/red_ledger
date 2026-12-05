@@ -64,3 +64,44 @@
     transform: rotate(45deg);
   }
 }
+
+.architecture-controls {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .45rem;
+  margin-block: .9rem;
+}
+.architecture-controls button {
+  color: inherit;
+  background: var(--diagram-surface);
+  border-color: var(--diagram-line);
+  font-size: .875rem;
+  padding: .35rem .65rem;
+}
+.architecture-controls button:hover:not(:disabled) {
+  background: var(--diagram-surface);
+  border-color: var(--diagram-accent);
+}
+.architecture-controls button:disabled { cursor: default; opacity: .5; }
+.architecture-controls span { font-size: .875rem; padding-inline: .25rem; }
+.architecture-track > li[aria-current="step"] {
+  background: var(--diagram-surface);
+  box-shadow: inset 0 -3px var(--diagram-accent);
+  animation: architecture-step .34s ease-out both;
+}
+.architecture-command-active { font-weight: 700; text-decoration: underline; text-decoration-color: var(--diagram-accent); text-underline-offset: .25em; }
+@keyframes architecture-step { from { opacity: .62; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .architecture-track > li[aria-current="step"] { animation: none; } }
+.architecture-terminal { background: #271b1f; color: #faf0f2; padding: 0 1rem .9rem; }
+.architecture-terminal header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: .35rem .85rem;
+  border-bottom: 1px solid #63434d;
+  padding: .6rem 0;
+  margin-bottom: .65rem;
+}
+.architecture-terminal header span, .architecture-terminal p { color: #e8cdd3; font-size: .875rem; }
+.architecture-terminal .architecture-command-active { color: #ffd2da; text-decoration-color: #ff8da0; }
