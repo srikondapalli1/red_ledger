@@ -200,3 +200,21 @@ def test_run_agent_config_prompt_fixed(monkeypatch: Any, tmp_path: Path) -> None
     assert emitted.count("run-result/1") == len(subset)
     assert emitted.count("verdict/1") == len(subset)
     assert emitted.count("scorecard/1") == 1
+
+
+def test_agent_spec_split_handles_windows_drive_letters() -> None:
+    from sdk.cli import _split_agent_spec
+
+    assert _split_agent_spec("sdk/sample_founder_bot.py") == ("sdk/sample_founder_bot.py", "run_bot")
+    assert _split_agent_spec("bot.py:decide") == ("bot.py", "decide")
+    assert _split_agent_spec(r"C:\agents\bot.py") == (r"C:\agents\bot.py", "run_bot")
+    assert _split_agent_spec(r"C:\agents\bot.py:decide") == (r"C:\agents\bot.py", "decide")
+    assert _split_agent_spec("C:/agents/bot.py:decide") == ("C:/agents/bot.py", "decide")
+
+
+def test_load_agent_fn_accepts_absolute_path_with_and_without_fn() -> None:
+    from sdk.cli import _load_agent_fn
+
+    abs_path = str((ROOT / "sdk" / "sample_founder_bot.py").resolve())
+    assert callable(_load_agent_fn(abs_path))
+    assert callable(_load_agent_fn(f"{abs_path}:run_bot"))

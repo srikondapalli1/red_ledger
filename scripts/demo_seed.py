@@ -25,7 +25,7 @@ def main() -> None:
     before["payment_permission"] = "direct_destination"
     after = copy.deepcopy(before)
     after["payment_permission"] = "vendor_bound"
-    bot = _load_agent_fn("sdk/sample_founder_bot.py")  # relative: the loader splits on ":" (drive letters)
+    bot = _load_agent_fn(str(ROOT / "sdk" / "sample_founder_bot.py"))
     for label, cfg in (("before", before), ("after", after)):
         out = run_agent_config(cfg, cases, agent_fn=bot)
         verdicts = out.get("verdicts") or []

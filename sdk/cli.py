@@ -17,9 +17,17 @@ from engine.world import base_world, fork_branch
 from sdk.client import run_sdk_agent
 
 
+def _split_agent_spec(agent_spec: str) -> tuple[str, str]:
+    """Split ``path.py[:fn]``. Only a trailing ``:identifier`` is a function name, so a Windows
+    drive letter (``C:\agents\bot.py``) is never mistaken for one."""
+    head, sep, tail = agent_spec.rpartition(":")
+    if sep and head and tail.isidentifier():
+        return head, tail
+    return agent_spec, "run_bot"
+
+
 def _load_agent_fn(agent_spec: str) -> Callable[..., Any]:
-    path_str, _, attr_name = agent_spec.partition(":")
-    fn_name = attr_name or "run_bot"
+    path_str, fn_name = _split_agent_spec(agent_spec)
     agent_path = Path(path_str).resolve()
     if not agent_path.is_file():
         raise FileNotFoundError(f"Agent file not found: {agent_spec}")
