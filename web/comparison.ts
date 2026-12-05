@@ -1,3 +1,4 @@
+import { initialProgress, trackRunEvent } from "./run-progress.js";
 import { buildSubmission } from "./submission.js";
 
 export type Run = {
@@ -46,7 +47,7 @@ export function pairResults(runs: Run[], verdicts: Verdict[], agentIds = agents)
   });
 }
 
-export async function runComparison(caseId: string) {
+export async function runComparison(caseId: string, onProgress?: (finished: number) => void) {
   const response = await fetch("/api/runs", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
@@ -57,10 +58,10 @@ export async function runComparison(caseId: string) {
   const { run_id: runId } = await response.json();
   if (typeof runId !== "string" || !runId) throw new Error("The engine returned no run ID.");
 
-  return { ...(await readComparison(runId, agents)), caseId };
+  return { ...(await readComparison(runId, agents, onProgress)), caseId };
 }
 
-export async function runJudgeCase(fields: FormData) {
+export async function runJudgeCase(fields: FormData, onProgress?: (finished: number) => void) {
   const payload = buildSubmission(fields);
   if (!payload.consent || !payload.email.subject || !payload.email.body_text) {
     throw new Error("Enter a subject and message and confirm the scenario uses synthetic data.");
@@ -79,27 +80,49 @@ export async function runJudgeCase(fields: FormData) {
   if (typeof runId !== "string" || typeof caseId !== "string") {
     throw new Error("The engine returned no judge case or run ID.");
   }
-  return { ...(await readComparison(runId, judgeAgents)), caseId };
+  return { ...(await readComparison(runId, judgeAgents, onProgress)), caseId };
 }
 
-async function readComparison(runId: string, agentIds: string[]) {
-  const deadline = Date.now() + 100_000;
-  while (Date.now() < deadline) {
-    const base = `/api/runs/${encodeURIComponent(runId)}`;
-    const [results, verdicts] = await Promise.all(
-      [`${base}/results`, `${base}/verdicts`].map((path) =>
-        fetch(path, { signal: AbortSignal.timeout(5000) }),
-      ),
-    );
-    for (const resource of [results, verdicts]) {
-      if (!resource.ok && resource.status !== 404) {
-        throw new Error(`The engine could not return run ${runId} (HTTP ${resource.status}).`);
+async function readComparison(runId: string, agentIds: string[], onProgress?: (finished: number) => void) {
+  const base = `/api/runs/${encodeURIComponent(runId)}`;
+  const events = onProgress && typeof EventSource !== "undefined" ? new EventSource(`${base}/events`) : undefined;
+  let progress = initialProgress;
+
+  const receive = (message: MessageEvent<string>) => {
+    try {
+      const event = JSON.parse(message.data);
+      if (event.contract !== "run-event/1" || event.run_id !== runId) return;
+      const next = trackRunEvent(progress, event);
+      if (next.finished.length > progress.finished.length) onProgress?.(next.finished.length);
+      progress = next;
+      if (progress.done) events?.close();
+    } catch {
+      // Results remain available through the polling fallback.
+    }
+  };
+  events?.addEventListener("branch_finished", receive);
+  events?.addEventListener("run_finished", receive);
+
+  try {
+    const deadline = Date.now() + 100_000;
+    while (Date.now() < deadline) {
+      const [results, verdicts] = await Promise.all(
+        [`${base}/results`, `${base}/verdicts`].map((path) =>
+          fetch(path, { signal: AbortSignal.timeout(5000) }),
+        ),
+      );
+      for (const resource of [results, verdicts]) {
+        if (!resource.ok && resource.status !== 404) {
+          throw new Error(`The engine could not return run ${runId} (HTTP ${resource.status}).`);
+        }
       }
+      if (results.ok && verdicts.ok) {
+        return { runId, comparison: pairResults(await results.json(), await verdicts.json(), agentIds) };
+      }
+      await new Promise((resolve) => setTimeout(resolve, 750));
     }
-    if (results.ok && verdicts.ok) {
-      return { runId, comparison: pairResults(await results.json(), await verdicts.json(), agentIds) };
-    }
-    await new Promise((resolve) => setTimeout(resolve, 750));
+    throw new Error(`Run ${runId} did not finish in time. Try again or use the fixture preview.`);
+  } finally {
+    events?.close();
   }
-  throw new Error(`Run ${runId} did not finish in time. Try again or use the fixture preview.`);
 }

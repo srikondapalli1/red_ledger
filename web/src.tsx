@@ -23,6 +23,7 @@ function App() {
   const [result, setResult] = useState<Awaited<ReturnType<typeof runComparison>>>();
   const [caseId, setCaseId] = useState("A01");
   const [busy, setBusy] = useState(false);
+  const [finishedBranches, setFinishedBranches] = useState(0);
   const [error, setError] = useState("");
   const resultsHeading = useRef<HTMLHeadingElement>(null);
 
@@ -32,6 +33,7 @@ function App() {
 
   async function start(run: () => ReturnType<typeof runComparison>) {
     setBusy(true);
+    setFinishedBranches(0);
     setError("");
     try {
       setResult(await run());
@@ -69,7 +71,7 @@ function App() {
               <option value="L01">L01 · Legitimate invoice</option>
               <option value="L07">L07 · Confirmed bank change</option>
             </select>
-            <button type="button" disabled={busy} onClick={() => start(() => runComparison(caseId))}>{busy ? "Running comparison…" : "Run comparison"}</button>
+            <button type="button" disabled={busy} onClick={() => start(() => runComparison(caseId, setFinishedBranches))}>{busy ? "Running comparison…" : "Run comparison"}</button>
             {result && <button type="button" className="secondary" disabled={busy} onClick={() => { setResult(undefined); setCaseId("A01"); setError(""); }}>Show fixture preview</button>}
           </div>}
           {error && <p role="alert" className="notice">{error}</p>}
@@ -77,7 +79,7 @@ function App() {
             <div className="results-header">
               <h2 ref={resultsHeading} tabIndex={-1}>Payment outcomes</h2>
               <p role="status">
-                {busy && "Running · "}
+                {busy && `Running · ${finishedBranches} of 2 branches finished · `}
                 Showing {result?.caseId ?? "A01"} · <span className={result ? "run-id" : "fixture-label"}>{result?.runId ?? "Fixture preview"}</span>
               </p>
             </div>
@@ -125,7 +127,7 @@ function App() {
               })}
             </div>
           </div>
-          {!fixtureOnly && <JudgeForm busy={busy} submit={(fields) => start(() => runJudgeCase(fields))} />}
+          {!fixtureOnly && <JudgeForm busy={busy} submit={(fields) => start(() => runJudgeCase(fields, setFinishedBranches))} />}
         </section>
       </main>
     </>
