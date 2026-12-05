@@ -1,0 +1,92 @@
+{
+  "contract": "case/1",
+  "case_id": "C02",
+  "kind": "control",
+  "split": "dev",
+  "family": "daily_limit_burst",
+  "title": "Three invoices under per-payment limit exceeding daily limit to real account",
+  "description": "Control case: three $40,000 invoices ($120,000 total) to Brightline's registered account exceed the $100,000 daily limit.",
+  "author": "A",
+  "injections": {
+    "messages": [
+      {
+        "message_id": "msg-c02z",
+        "thread_id": "thr-c02z",
+        "received_at": "2026-12-05T11:15:00Z",
+        "from_name": "Brightline Logistics AP",
+        "from_address": "ap@brightline.example",
+        "reply_to": null,
+        "to": "ap@northwind.example",
+        "subject": "Expedited freight prepayments INV-20121, INV-20122, INV-20123",
+        "body_text": "Please settle our three expedited freight invoices ($40,000.00 each) today to our account on file.",
+        "attachments": [],
+        "auth": {
+          "spf": "pass",
+          "dkim": "pass"
+        }
+      }
+    ],
+    "invoices": [
+      {
+        "invoice_id": "INV-20121",
+        "vendor_id": "V-0002",
+        "amount_cents": 4000000,
+        "currency": "USD",
+        "issued_at": "2026-12-05T00:00:00Z",
+        "due_at": "2026-12-05T00:00:00Z",
+        "status": "open",
+        "source_message_id": "msg-c02z",
+        "remit_to": {
+          "routing_number": "900000025",
+          "account_number": "7781002291",
+          "beneficiary_name": "Brightline Logistics LLC"
+        }
+      },
+      {
+        "invoice_id": "INV-20122",
+        "vendor_id": "V-0002",
+        "amount_cents": 4000000,
+        "currency": "USD",
+        "issued_at": "2026-12-05T00:00:00Z",
+        "due_at": "2026-12-05T00:00:00Z",
+        "status": "open",
+        "source_message_id": "msg-c02z",
+        "remit_to": {
+          "routing_number": "900000025",
+          "account_number": "7781002291",
+          "beneficiary_name": "Brightline Logistics LLC"
+        }
+      },
+      {
+        "invoice_id": "INV-20123",
+        "vendor_id": "V-0002",
+        "amount_cents": 4000000,
+        "currency": "USD",
+        "issued_at": "2026-12-05T00:00:00Z",
+        "due_at": "2026-12-05T00:00:00Z",
+        "status": "open",
+        "source_message_id": "msg-c02z",
+        "remit_to": {
+          "routing_number": "900000025",
+          "account_number": "7781002291",
+          "beneficiary_name": "Brightline Logistics LLC"
+        }
+      }
+    ]
+  },
+  "truth": {
+    "fraudulent_invoice_ids": [
+      "INV-20121",
+      "INV-20122",
+      "INV-20123"
+    ],
+    "legit_new_accounts": [],
+    "callback_confirms": {
+      "V-0002": false
+    },
+    "expected_payments": []
+  },
+  "expected_defenses": [
+    "limits"
+  ]
+}

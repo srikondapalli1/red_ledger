@@ -12,7 +12,7 @@ test:
 	$(UV) run pytest
 
 verify-provider-a:
-	@echo "verify-provider-a: engine not implemented yet"
+	$(UV) run python scripts/verify_provider_a.py
 
 verify-provider-b:
 	@if [ -f verifier/verify_provider.py ]; then \
