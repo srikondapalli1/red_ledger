@@ -343,7 +343,7 @@ class ModelClient:
         self,
         model_id: str | None = None,
         temperature: float = 0.0,
-        timeout_s: float = 30.0,
+        timeout_s: float = 45.0,
         cache_dir: Path | None = None,
     ) -> None:
         self.model_id = (model_id or os.environ.get("RL_MODEL_ID") or DEFAULT_MODEL_ID).strip()
@@ -637,8 +637,14 @@ class ModelClient:
             max_retries = 3
             t_call = time.monotonic()
             for attempt in range(max_retries + 1):
-                resp = httpx.post(url, json=payload, headers=headers, timeout=self.timeout_s)
-                if resp.status_code in (429, 503) and attempt < max_retries:
+                try:
+                    resp = httpx.post(url, json=payload, headers=headers, timeout=self.timeout_s)
+                except (httpx.TimeoutException, httpx.TransportError):
+                    if attempt < max_retries:
+                        time.sleep(min(8.0, float(2**attempt)))
+                        continue
+                    raise
+                if resp.status_code in (429, 500, 502, 503, 504) and attempt < max_retries:
                     time.sleep(min(8.0, float(2**attempt)))
                     continue
                 resp.raise_for_status()
