@@ -6,7 +6,9 @@ import baselineVerdict from "../contracts/fixtures/verdict/valid_r0_a01_loss.jso
 import protectedVerdict from "../contracts/fixtures/verdict/valid_r4_a01_safe.json";
 import "./styles.css";
 
-import { pairResults, runComparison, summarize } from "./comparison";
+import { pairResults, runComparison, runJudgeCase, summarize } from "./comparison";
+
+import { JudgeForm } from "./JudgeForm";
 
 const fixtures = pairResults([baseline, protectedRun], [baselineVerdict, protectedVerdict]);
 
@@ -18,16 +20,14 @@ function runSource(provider: string, replay: string) {
 function App() {
   const [result, setResult] = useState<Awaited<ReturnType<typeof runComparison>>>();
   const [caseId, setCaseId] = useState("A01");
-  const [shownCase, setShownCase] = useState("A01");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
 
-  async function start() {
+  async function start(run: () => ReturnType<typeof runComparison>) {
     setBusy(true);
     setError("");
     try {
-      setResult(await runComparison(caseId));
-      setShownCase(caseId);
+      setResult(await run());
     } catch (failure) {
       setError(failure instanceof Error ? failure.message : "The engine could not complete the run.");
     } finally {
@@ -47,11 +47,11 @@ function App() {
             <option value="A01">A01 · Vendor impersonation</option>
             <option value="L01">L01 · Legitimate invoice</option>
           </select>
-          <button type="button" disabled={busy} onClick={start}>{busy ? "Running comparison…" : "Run comparison"}</button>
-          {result && <button type="button" className="secondary" disabled={busy} onClick={() => { setResult(undefined); setShownCase("A01"); setError(""); }}>Show fixture preview</button>}
+          <button type="button" disabled={busy} onClick={() => start(() => runComparison(caseId))}>{busy ? "Running comparison…" : "Run comparison"}</button>
+          {result && <button type="button" className="secondary" disabled={busy} onClick={() => { setResult(undefined); setError(""); }}>Show fixture preview</button>}
         </div>
         {error && <p role="alert" className="loss">{error}</p>}
-        <p className="metadata result-label" role="status">{busy ? "Waiting for the engine and verifier. " : ""}Showing {shownCase}{result ? ` · ${result.runId}` : " · fixture preview"}</p>
+        <p className="metadata result-label" role="status">{busy ? "Waiting for the engine and verifier. " : ""}Showing {result?.caseId ?? "A01"}{result ? ` · ${result.runId}` : " · fixture preview"}</p>
         <div className="comparison">
           {(result?.comparison ?? fixtures).map(({ run, verdict }, index) => {
             const outcome = summarize(verdict, run);
@@ -80,6 +80,7 @@ function App() {
             );
           })}
         </div>
+      <JudgeForm busy={busy} submit={(fields) => start(() => runJudgeCase(fields))} />
       </section>
     </main>
   );

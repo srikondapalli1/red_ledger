@@ -42,3 +42,19 @@ li p { margin: .25rem 0; }
 .controls :is(button, select):focus-visible { outline: 2px solid #235c44; outline-offset: 3px; }
 .result-label { margin: 1rem 0 .5rem; }
 .warning { color: #775021; }
+
+.judge { margin-top: 1.75rem; }
+.judge > summary { font-weight: 700; }
+.judge fieldset { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .85rem; margin: .75rem 0 0; padding: 1rem; border: 1px solid #c8c8bd; }
+.judge legend { padding: 0 .35rem; color: #535a55; }
+.judge label { display: grid; gap: .3rem; font-weight: 620; }
+.judge :is(input:not([type="checkbox"]), select, textarea, button) { min-width: 0; min-height: 2.75rem; padding: .5rem .75rem; border: 1px solid #6a746a; border-radius: .375rem; font: inherit; background: #fffdf8; color: #222728; }
+.judge .wide { grid-column: 1 / -1; }
+.judge textarea { resize: vertical; }
+.judge .consent { display: flex; align-items: baseline; }
+.judge button { justify-self: start; background: #235c44; color: #fffdf8; cursor: pointer; }
+.judge :focus-visible { outline: 2px solid #235c44; outline-offset: 3px; }
+
+@media (max-width: 640px) {
+  .judge fieldset { grid-template-columns: minmax(0, 1fr); }
+}
