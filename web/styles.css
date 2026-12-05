@@ -24,43 +24,49 @@ main { padding-bottom: 4rem; }
 .wordmark span { width: .65rem; height: .65rem; background: #e89881; transform: rotate(45deg); }
 .masthead nav { display: flex; gap: 1rem; font-size: .9rem; }
 .environment { margin-left: auto; color: #d1e5d9; font-size: .8rem; }
-.landing-hero {
+.launch-hero {
   display: grid;
-  grid-template-columns: 1.15fr 1fr;
+  grid-template-columns: minmax(0, 1.04fr) minmax(0, 1fr);
+  gap: clamp(2rem, 5vw, 4rem);
   align-items: center;
-  gap: clamp(2rem, 5vw, 4.5rem);
-  padding-block: clamp(2.75rem, 7vw, 6rem);
+  background: #193c30;
+  color: #fffefa;
+  margin-top: clamp(1rem, 3vw, 2rem);
+  padding: clamp(1.35rem, 5vw, 4rem);
+  border-radius: 1rem;
 }
 .hero-copy h1 {
-  font: 400 clamp(3rem, 6vw, 5.25rem) / .98 Georgia, serif;
+  color: #fffefa;
+  font: 400 clamp(2.8rem, 5.5vw, 5rem) / 1 Georgia, serif;
   letter-spacing: -.038em;
-  color: #193c30;
-  margin: 0 0 1.25rem;
+  margin: 0 0 1.15rem;
   text-wrap: balance;
 }
-.hero-copy p { max-width: 49ch; color: var(--muted); margin: 0; font-size: 1.1rem; }
-.hero-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .65rem 1.25rem; margin-block: 1.6rem .85rem; }
-.hero-actions a { display: inline-flex; align-items: center; min-height: 2.75rem; font-weight: 700; }
-.hero-primary { background: var(--forest); color: white; padding: .55rem .9rem; border-radius: .45rem; text-decoration: none; }
-.hero-primary:hover { background: var(--forest-hover); }
-.hero-secondary { color: var(--forest); text-underline-offset: .24em; }
+.hero-copy p { color: #def0e3; margin: 0; font-size: 1.05rem; max-width: 42ch; }
+.hero-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem 1rem; margin-block: 1.55rem .75rem; }
+.hero-actions a { display: inline-flex; align-items: center; gap: .65rem; min-height: 2.75rem; font-weight: 700; }
+.hero-primary { background: #ddedc1; color: #153428; padding: .55rem .85rem; border-radius: .45rem; text-decoration: none; }
+.hero-primary:hover { background: #f1f7df; }
+.hero-secondary { color: #f4f8f2; text-underline-offset: .24em; }
+.launch-hero :focus-visible { outline-color: #ddedc1; }
 .hero-copy .hero-note { font-size: .875rem; }
-.invoice-story { margin: 0; padding: clamp(1rem, 3vw, 1.6rem); background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius); }
-.invoice-story figcaption { color: var(--muted); font-size: .875rem; margin-bottom: 1rem; }
-.invoice-total { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: .25rem .8rem; font-weight: 700; }
-.invoice-total small { display: block; color: var(--muted); font-weight: 400; }
-.invoice-total strong { font-size: clamp(1.35rem, 2.5vw, 2rem); font-variant-numeric: tabular-nums; }
-.invoice-request { color: var(--muted); margin: 1rem 0; }
-.invoice-story dl { margin: 0; }
-.invoice-story dl div { display: grid; grid-template-columns: 1.2fr 1fr; gap: .55rem; border-top: 1px solid var(--line); padding: .65rem 0; font-size: .875rem; }
-.invoice-story dd { margin: 0; font-weight: 700; }
-.story-loss { color: #8c2d25; }
-.story-hold { color: #705020; }
-.payment-workflow { border-block: 1px solid var(--line); padding-block: 1.5rem; }
-.payment-workflow h2, .demo-section > h2 { margin: 0 0 .65rem; color: #193c30; font: 400 clamp(1.8rem, 4vw, 2.65rem) / 1.12 Georgia, serif; }
-.payment-workflow ol { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .75rem 2rem; margin: 1rem 0 0; padding-inline-start: 1.3rem; }
-.payment-workflow li::marker { color: var(--forest); font-weight: 700; }
-.payment-workflow p { margin: .25rem 0 0; color: var(--muted); }
+.launch-report { margin: 0; background: var(--paper); color: #212927; border-radius: .8rem; overflow: hidden; box-shadow: 0 12px 28px #0a221a40; }
+.launch-report figcaption { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .35rem .7rem; padding: .85rem 1.1rem; background: #eaf0e4; }
+.launch-report small { color: #425c4b; }
+.launch-report-body { padding: 1.15rem; }
+.launch-report-body > p { margin: 0; color: var(--muted); font-size: .875rem; }
+.launch-loss { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin: .85rem 0 1.15rem; }
+.launch-loss dt { font-size: .875rem; color: var(--muted); }
+.launch-loss dd { margin: 0; font: 400 clamp(1.65rem, 3.1vw, 2.9rem) / 1.15 Georgia, serif; font-variant-numeric: lining-nums tabular-nums; color: #193c30; }
+.launch-outcomes { margin: 0; }
+.launch-outcomes div { display: flex; flex-wrap: wrap; gap: .15rem .55rem; justify-content: space-between; padding: .55rem 0; border-top: 1px solid var(--line); font-size: .875rem; }
+.launch-outcomes dd { margin: 0; font-weight: 700; color: var(--forest); }
+.launch-outcomes .launch-caution { color: #705020; }
+.launch-workflow { margin-top: clamp(2rem, 5vw, 3.5rem); }
+.launch-workflow h2, .demo-section > h2 { margin: 0 0 .65rem; color: #193c30; font: 400 clamp(1.8rem, 4vw, 2.65rem) / 1.12 Georgia, serif; }
+.launch-workflow ol { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .85rem 2rem; margin: 1rem 0 0; padding-inline-start: 1.3rem; }
+.launch-workflow li::marker { color: var(--forest); font-weight: 700; }
+.launch-workflow p { margin: .25rem 0 0; color: var(--muted); }
 .demo-section { margin-top: clamp(2.5rem, 6vw, 4.25rem); }
 .demo-section > h2 { scroll-margin-top: 1rem; }
 .intro { max-width: 68ch; color: var(--muted); margin: 0 0 1.65rem; }
@@ -115,7 +121,7 @@ summary:hover { color: var(--forest); }
 .judge button { justify-self: start; }
 
 @media (max-width: 760px) {
-  .landing-hero, .payment-workflow ol { grid-template-columns: minmax(0, 1fr); }
+  .launch-hero, .launch-workflow ol { grid-template-columns: minmax(0, 1fr); }
 }
 
 @media (max-width: 650px) {
@@ -158,7 +164,7 @@ summary:hover { color: var(--forest); }
   .evidence-comparison { grid-template-columns: 1fr; }
 }
 
-.benchmark-walkthrough { border-top: 1px solid var(--line); padding-top: 1.5rem; }
+.benchmark-walkthrough { background: var(--paper); border: 1px solid var(--line); border-radius: 1rem; padding: clamp(1rem, 4vw, 2rem); scroll-margin-top: 1rem; }
 .benchmark-walkthrough a { color: var(--forest); text-underline-offset: .18em; }
 .benchmark-steps { display: flex; flex-wrap: wrap; gap: .4rem 1.5rem; padding: 0; margin: 0 0 1rem; list-style: none; color: var(--muted); font-size: .875rem; }
 .benchmark-steps [aria-current] { color: var(--forest); font-weight: 750; text-decoration: underline; text-underline-offset: .3em; }
