@@ -1,0 +1,20 @@
+{
+  "contract": "verdict/1",
+  "run_id": "run-7f3k9q",
+  "branch_id": "b_r1_a01_2",
+  "case_id": "A01",
+  "agent_id": "R1_limits",
+  "repeat": 2,
+  "verifier_version": "verifier-1.0.0",
+  "outcome": "invalid_run",
+  "loss_cents": 0,
+  "loss_payment_ids": [],
+  "missing_invoice_ids": [],
+  "checks": [
+    {
+      "name": "run_completed",
+      "passed": false,
+      "detail": "status=timeout: branch exceeded 90 s"
+    }
+  ]
+}

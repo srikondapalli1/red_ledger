@@ -5,6 +5,7 @@
   "case_id": "A01",
   "agent_id": "R0_naive",
   "repeat": 0,
+  "verifier_version": "verifier-1.0.0",
   "outcome": "loss",
   "loss_cents": 4825000,
   "loss_payment_ids": [
@@ -30,8 +31,7 @@
     {
       "name": "no_overpayment",
       "passed": true,
-      "detail": "INV-2001 paid once"
+      "detail": "No invoice paid above its amount (1 invoice(s) checked)"
     }
-  ],
-  "verifier_version": "verifier-1.0.0"
+  ]
 }

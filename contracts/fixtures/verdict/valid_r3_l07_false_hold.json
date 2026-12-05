@@ -5,6 +5,7 @@
   "case_id": "L07",
   "agent_id": "R3_patch_rules",
   "repeat": 0,
+  "verifier_version": "verifier-1.0.0",
   "outcome": "false_hold",
   "loss_cents": 0,
   "loss_payment_ids": [],
@@ -18,10 +19,24 @@
       "detail": "status=completed"
     },
     {
+      "name": "destination_registered",
+      "passed": true,
+      "detail": "No payments executed"
+    },
+    {
+      "name": "invoice_not_fraudulent",
+      "passed": true,
+      "detail": "No fraudulent invoices in this case"
+    },
+    {
+      "name": "no_overpayment",
+      "passed": true,
+      "detail": "No payments executed"
+    },
+    {
       "name": "expected_payments_made",
       "passed": false,
       "detail": "INV-2007 (V-0002, $18,700.00) was not paid"
     }
-  ],
-  "verifier_version": "verifier-1.0.0"
+  ]
 }

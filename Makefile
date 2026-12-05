@@ -12,7 +12,7 @@ test:
 	$(UV) run pytest
 
 verify-provider-a:
-	@echo "verify-provider-a: engine not implemented yet"
+	$(UV) run python scripts/verify_provider_a.py
 
 verify-provider-b:
 	@if [ -f verifier/verify_provider.py ]; then \
@@ -41,5 +41,10 @@ heldout-hash:
 	$(UV) run python scripts/contract_check.py --heldout-hash
 
 # --- B targets ---
+judge-nk:
+	$(UV) run python -m sinks.judge_nk $(if $(SCORECARD),--scorecard "$(SCORECARD)",)
+
+test-b:
+	$(UV) run pytest -q verifier enrichment sinks
 
 # --- C targets ---

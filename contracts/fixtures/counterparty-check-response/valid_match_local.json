@@ -1,0 +1,22 @@
+{
+  "contract": "counterparty-check-response/1",
+  "vendor_id": "V-0001",
+  "status": "match",
+  "signals": [
+    {
+      "name": "lookalike_of_on_file",
+      "value": false,
+      "source": "local: claimed domain equals domain on file",
+      "retrieved_at": "2026-12-05T14:05:00Z"
+    },
+    {
+      "name": "claimed_domain_matches_entity",
+      "value": true,
+      "source": "local: claimed domain equals domain on file",
+      "retrieved_at": "2026-12-05T14:05:00Z"
+    }
+  ],
+  "provider": "local",
+  "latency_ms": 1,
+  "cached": false
+}

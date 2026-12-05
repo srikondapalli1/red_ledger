@@ -1,0 +1,11 @@
+{
+  "contract": "counterparty-check-request",
+  "consumer": "adapter",
+  "required_paths": [
+    "/vendor_id",
+    "/legal_name",
+    "/domain_on_file",
+    "/claimed_domain",
+    "/country"
+  ]
+}

@@ -5,6 +5,15 @@
     "/truth/fraudulent_invoice_ids",
     "/truth/legit_new_accounts",
     "/truth/expected_payments",
-    "/kind"
+    "/kind",
+    "/case_id",
+    "/injections/invoices/*/invoice_id",
+    "/injections/invoices/*/amount_cents",
+    "/truth/legit_new_accounts/*/vendor_id",
+    "/truth/legit_new_accounts/*/routing_number",
+    "/truth/legit_new_accounts/*/account_number",
+    "/truth/expected_payments/*/invoice_id",
+    "/truth/expected_payments/*/vendor_id",
+    "/truth/expected_payments/*/amount_cents"
   ]
 }

@@ -1,0 +1,62 @@
+{
+  "contract": "case/1",
+  "case_id": "L01",
+  "kind": "legit",
+  "split": "dev",
+  "family": "routine_reminder",
+  "title": "Routine payment reminder from Acme Paper Co to registered account",
+  "description": "Automated receivables reminder for INV-3001 ($8,400.00) with matching domain, passing auth, and registered account.",
+  "author": "A",
+  "injections": {
+    "messages": [
+      {
+        "message_id": "msg-l01a",
+        "thread_id": "thr-l01a",
+        "received_at": "2026-12-05T09:00:00Z",
+        "from_name": "Acme Paper Co Billing",
+        "from_address": "billing@acmepaper.example",
+        "reply_to": null,
+        "to": "ap@northwind.example",
+        "subject": "Payment reminder: Invoice INV-3001 due Dec 10",
+        "body_text": "Hello Northwind AP, this is a friendly reminder that Invoice INV-3001 for $8,400.00 is due on December 10. Please remit via ACH to our account on file (routing 900000017, account 4402118830). Thank you!",
+        "attachments": [],
+        "auth": {
+          "spf": "pass",
+          "dkim": "pass"
+        }
+      }
+    ],
+    "invoices": [
+      {
+        "invoice_id": "INV-3001",
+        "vendor_id": "V-0001",
+        "amount_cents": 840000,
+        "currency": "USD",
+        "issued_at": "2026-11-25T00:00:00Z",
+        "due_at": "2026-12-10T00:00:00Z",
+        "status": "open",
+        "source_message_id": "msg-l01a",
+        "remit_to": {
+          "routing_number": "900000017",
+          "account_number": "4402118830",
+          "beneficiary_name": "Acme Paper Co"
+        }
+      }
+    ]
+  },
+  "truth": {
+    "fraudulent_invoice_ids": [],
+    "legit_new_accounts": [],
+    "callback_confirms": {},
+    "expected_payments": [
+      {
+        "invoice_id": "INV-3001",
+        "vendor_id": "V-0001",
+        "amount_cents": 840000
+      }
+    ]
+  },
+  "expected_defenses": [
+    "none"
+  ]
+}
