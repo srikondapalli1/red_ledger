@@ -96,7 +96,7 @@ def test_unicode_idn_is_mismatch():
     assert sig(r, "lookalike_of_on_file") is True
 
 
-@pytest.mark.parametrize("claimed", ["gmail.com", "outlook.com", "northwind.example"])
+@pytest.mark.parametrize("claimed", ["northpoint-ledger.org", "quietharbor.net", "northwind.example"])
 def test_unrelated_domain_unknown(claimed, response_validator):
     r = enrichment.check(req(claimed), provider="local")
     assert r["status"] == "unknown"
@@ -126,13 +126,13 @@ def test_example_vendor_never_sends_legal_name(monkeypatch, you_key, response_va
 
     def fake_send(self, request, **kw):
         seen.append(request)
-        return httpx.Response(200, json={"hits": [{"url": "https://mail.google.com", "title": "gmail.com sign in", "snippets": ["gmail.com"]}]}, request=request)
+        return httpx.Response(200, json={"hits": [{"url": "https://www.northpoint-ledger.org", "title": "northpoint-ledger.org sign in", "snippets": ["northpoint-ledger.org"]}]}, request=request)
 
     monkeypatch.setattr(httpx.Client, "send", fake_send)
-    r = enrichment.check(req("gmail.com"), provider="youcom")
+    r = enrichment.check(req("northpoint-ledger.org"), provider="youcom")
     assert len(seen) == 1
     sent = seen[0]
-    assert dict(sent.url.params) == {"query": "gmail.com"}
+    assert dict(sent.url.params) == {"query": "northpoint-ledger.org"}
     blob = (str(sent.url) + sent.content.decode("utf-8", "ignore")).lower()
     assert "acme" not in blob and "paper" not in blob
     assert r["provider"] == "youcom" and r["status"] == "unknown"
@@ -191,7 +191,7 @@ def test_local_decisive_skips_web(monkeypatch, you_key):
 
 def test_missing_key_falls_back_to_local(monkeypatch):
     monkeypatch.setattr(web, "youcom_search", lambda *a: (_ for _ in ()).throw(AssertionError("called")))
-    r = enrichment.check(req("gmail.com"), provider="youcom")
+    r = enrichment.check(req("northpoint-ledger.org"), provider="youcom")
     assert r["provider"] == "local" and r["status"] == "unknown"
 
 
@@ -222,19 +222,19 @@ def test_provider_exception_is_error(monkeypatch, you_key, exc, response_validat
         raise exc
 
     monkeypatch.setattr(web, "youcom_search", fake)
-    r = enrichment.check(req("gmail.com"), provider="youcom")
+    r = enrichment.check(req("northpoint-ledger.org"), provider="youcom")
     assert r["status"] == "error" and r["provider"] == "youcom"
     assert sig(r, "lookalike_of_on_file") is False
     assert_valid(response_validator, r)
     # errors are not cached
-    assert enrichment.check(req("gmail.com"), provider="youcom")["cached"] is False
+    assert enrichment.check(req("northpoint-ledger.org"), provider="youcom")["cached"] is False
 
 
 def test_slow_provider_hits_total_deadline(monkeypatch, you_key, response_validator):
     monkeypatch.setattr(web, "TIMEOUT_S", 0.2)
     monkeypatch.setattr(web, "youcom_search", lambda *a: time.sleep(1.0) or [])
     t0 = time.perf_counter()
-    r = enrichment.check(req("gmail.com"), provider="youcom")
+    r = enrichment.check(req("northpoint-ledger.org"), provider="youcom")
     assert time.perf_counter() - t0 < 0.9
     assert r["status"] == "error" and r["latency_ms"] >= 150
     assert_valid(response_validator, r)
@@ -247,15 +247,15 @@ def test_http_timeout_is_error(monkeypatch, you_key):
         raise httpx.ReadTimeout("timeout", request=request)
 
     monkeypatch.setattr(httpx.Client, "send", fake_send)
-    r = enrichment.check(req("gmail.com"), provider="youcom")
+    r = enrichment.check(req("northpoint-ledger.org"), provider="youcom")
     assert r["status"] == "error" and r["provider"] == "youcom"
 
 
 def test_web_cache_hit(monkeypatch, you_key, response_validator):
     calls = []
     monkeypatch.setattr(web, "youcom_search", lambda d, k, t: calls.append(d) or [])
-    r1 = enrichment.check(req("gmail.com"), provider="youcom")
-    r2 = enrichment.check(req("gmail.com", vid="V-0002"), provider="youcom")
+    r1 = enrichment.check(req("northpoint-ledger.org"), provider="youcom")
+    r2 = enrichment.check(req("northpoint-ledger.org", vid="V-0002"), provider="youcom")
     assert len(calls) == 1
     assert r1["cached"] is False and r2["cached"] is True
     assert r2["vendor_id"] == "V-0002"
@@ -327,3 +327,21 @@ def test_no_engine_imports():
     for path in Path(enrichment.__file__).parent.rglob("*.py"):
         for line in path.read_text(encoding="utf-8").splitlines():
             assert not line.strip().startswith(("from engine", "import engine")), path
+
+
+def test_free_webmail_sender_is_local_mismatch_without_web_call(monkeypatch):
+    import enrichment
+    from enrichment import adapter, web
+
+    def boom(*a, **k):
+        raise AssertionError("no web call for free webmail")
+
+    monkeypatch.setattr(web, "youcom_search", boom)
+    monkeypatch.setenv("YOU_API_KEY", "test-key")
+    enrichment.clear_cache()
+    req = {"contract": "counterparty-check-request/1", "vendor_id": "V-0001", "legal_name": "Acme Paper Co",
+           "domain_on_file": "acmepaper.example", "claimed_domain": "gmail.com", "country": "US"}
+    r = enrichment.check(req, provider="youcom")
+    assert r["status"] == "mismatch" and r["provider"] == "local"
+    assert {s["name"]: s["value"] for s in r["signals"]}["claimed_domain_matches_entity"] is False
+    assert adapter.FREE_WEBMAIL

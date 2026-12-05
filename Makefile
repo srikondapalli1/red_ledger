@@ -44,6 +44,9 @@ heldout-hash:
 judge-nk:
 	$(UV) run python -m sinks.judge_nk $(if $(SCORECARD),--scorecard "$(SCORECARD)",)
 
+audit-run:
+	$(UV) run python -m verifier.audit_run $(RUN)
+
 test-b:
 	$(UV) run pytest -q verifier enrichment sinks
 

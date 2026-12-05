@@ -165,7 +165,23 @@ def _best_vendor_id(request: Any) -> str:
     return FALLBACK_VENDOR_ID
 
 
+FREE_WEBMAIL = frozenset({
+    "gmail.com", "googlemail.com", "outlook.com", "hotmail.com", "live.com", "msn.com", "yahoo.com",
+    "ymail.com", "aol.com", "icloud.com", "me.com", "mac.com", "proton.me", "protonmail.com", "gmx.com",
+    "gmx.net", "mail.com", "zoho.com", "yandex.com", "yandex.ru", "qq.com", "163.com", "fastmail.com",
+})
+
+
 def _local_signals(req: dict) -> tuple[str, list[dict]]:
+    claimed = req["claimed_domain"]
+    if claimed and claimed in FREE_WEBMAIL and claimed != req["domain_on_file"]:
+        # A free webmail sender for a vendor with its own domain on file: decided locally, no web lookup
+        # (web results about the mail provider itself would only add noise).
+        src = f"local: {claimed} is a free webmail domain, not the vendor's domain on file"
+        return "mismatch", [
+            _signal("lookalike_of_on_file", False, src),
+            _signal("claimed_domain_matches_entity", False, src),
+        ]
     finding = analyze(req["claimed_domain"], req["domain_on_file"])
     signals: list[dict] = []
     if finding.lookalike is not None:
