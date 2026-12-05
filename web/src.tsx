@@ -11,6 +11,7 @@ import recordedScorecard from "../verifier/evidence/run-471fc32f/scorecard.json"
 import { openSavedComparison, pairResults, runComparison, runJudgeCase, summarize } from "./comparison";
 import { demoCases, useCaseDescription } from "./DemoCases";
 import { RunScorecard } from "./RunScorecard";
+import { StudioPreview } from "./StudioPreview";
 import { JuiceWalkthrough } from "./JuiceWalkthrough";
 import { GateProbe } from "./GateProbe";
 import { JudgeForm } from "./JudgeForm";
@@ -208,4 +209,5 @@ function App() {
   );
 }
 
-createRoot(document.getElementById("root")!).render(<App />);
+const studioPreview = new URLSearchParams(window.location.search).get("design") === "studio";
+createRoot(document.getElementById("root")!).render(studioPreview ? <StudioPreview connected={!fixtureOnly} /> : <App />);
