@@ -52,7 +52,7 @@ li p { margin: .25rem 0; }
 .judge .wide { grid-column: 1 / -1; }
 .judge textarea { resize: vertical; }
 .judge .consent { display: flex; align-items: baseline; }
-.judge button { justify-self: start; background: #235c44; color: #fffdf8; cursor: pointer; }
+.judge fieldset button { justify-self: start; background: #235c44; color: #fffdf8; cursor: pointer; }
 .judge :focus-visible { outline: 2px solid #235c44; outline-offset: 3px; }
 
 @media (max-width: 640px) {

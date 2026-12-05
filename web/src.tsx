@@ -14,7 +14,9 @@ const fixtures = pairResults([baseline, protectedRun], [baselineVerdict, protect
 
 function runSource(provider: string, replay: string) {
   if (provider === "mock" || provider === "stub") return "Mock model";
-  return replay === "replayed" ? "Replay reported" : "Model mode unverified";
+  if (provider === "google" && replay === "replayed") return "Gemini · Includes replay";
+  if (provider === "google" && replay === "live") return "Gemini · Live";
+  return "Model mode unverified";
 }
 
 function App() {

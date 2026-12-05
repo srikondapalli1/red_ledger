@@ -2,6 +2,6 @@ import { defineConfig } from "vite";
 
 export default defineConfig({
   server: {
-    proxy: { "/api": "http://127.0.0.1:8000" },
+    proxy: { "/api": process.env.RL_WEB_API_TARGET ?? "http://127.0.0.1:8000" },
   },
 });
