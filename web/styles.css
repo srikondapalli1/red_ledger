@@ -32,3 +32,13 @@ li p { margin: .25rem 0; }
   .comparison { grid-template-columns: 1fr; }
   article + article { border-left: 0; border-top: 1px solid #c8c8bd; }
 }
+
+.controls { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .75rem; }
+.controls label { font-weight: 650; }
+.controls :is(button, select) { min-height: 2.75rem; border: 1px solid #6a746a; border-radius: .375rem; padding: .5rem .75rem; font: inherit; }
+.controls select, .controls .secondary { background: #fffdf8; color: #222728; }
+.controls button { background: #235c44; color: #fffdf8; cursor: pointer; }
+.controls button:disabled { opacity: .65; cursor: wait; }
+.controls :is(button, select):focus-visible { outline: 2px solid #235c44; outline-offset: 3px; }
+.result-label { margin: 1rem 0 .5rem; }
+.warning { color: #775021; }
